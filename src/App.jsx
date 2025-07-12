@@ -1,11 +1,10 @@
 import { Routes, Route } from 'react-router-dom'
-import AuthLayout from './components/AuthLayout'
-import Dashboard from './pages/Dashboard'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import VerifyOTP from './pages/VerifyOTP'
-import ForgotPassword from './pages/ForgotPassword'
-import ResetPassword from './pages/ResetPassword'
+import AuthLayout from './components/auth/AuthLayout'
+import Login from './pages/auth/Login'
+import Register from './pages/auth/Register'
+import VerifyOTP from './pages/auth/VerifyOTP'
+import ForgotPassword from './pages/auth/ForgotPassword'
+import ResetPassword from './pages/auth/ResetPassword'
 import ProtectedRoute from './utils/ProtectedRoute'
 
 
@@ -26,7 +25,7 @@ function App() {
         path="/"
         element={
           <ProtectedRoute>
-            <Dashboard />
+         
           </ProtectedRoute>
         }
       />

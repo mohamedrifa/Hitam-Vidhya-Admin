@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { resetPassword } from '../../services/auth'
-import Input from '../components/Input'
-import Button from '../components/Button'
+import Input from '../../components/auth/Input'
+import Button from "../../components/auth/Button"
 
 export default function ResetPassword() {
   const location = useLocation()

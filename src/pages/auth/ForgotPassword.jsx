@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { forgotPassword } from '../../services/auth'
-import Input from '../components/Input'
-import Button from '../components/Button'
+import Input from '../../components/auth/Input'
+import Button from '../../components/auth/Button'
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('')
