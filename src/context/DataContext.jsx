@@ -40,7 +40,7 @@ export const DataProvider = ({ children }) => {
       phone: '+91 9876543212',
       courseCategory: 'Non-IT',
       courseName: 'Digital Marketing',
-      contactDate: '2024-12-13',
+      contactDate: '2025-7-13',
       status: 'Not Interested'
     },
     {

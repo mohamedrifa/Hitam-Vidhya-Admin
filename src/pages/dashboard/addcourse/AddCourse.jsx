@@ -27,9 +27,10 @@ function AddCourse() {
     fees: '',
     offerDaysLeft: '',
     courseRating: '',
+    coverimage: '',
     description: '',
-    learnings: 'Key learning outcomes:\n• Comprehensive understanding of core concepts\n• Hands-on practical experience\n• Industry-relevant skills development\n• Project-based learning approach',
-    requirements: 'Prerequisites:\n• Basic computer knowledge\n• Willingness to learn\n• Commitment to complete the course\n• Access to computer/laptop'
+    learnings: '',
+    requirements: '• A laptop or desktop computer (Windows or Mac) with a Stable internet connection\n• Ability to use a browser, navigate folders, and install software\n• Motivation to build real-world projects through hands-on learning\n• Creativity and a willingness to explore new skills in tech, design, business, or content creation\n •No prior experience required (unless specified for advanced modules)'
   });
 
   const [errors, setErrors] = useState({});
@@ -47,6 +48,7 @@ function AddCourse() {
           fees: course.fees,
           offerDaysLeft: course.offerDaysLeft,
           courseRating: course.courseRating,
+          coverimage: course.coverImage,
           description: course.description,
           learnings: course.learnings,
           requirements: course.requirements
@@ -68,6 +70,20 @@ function AddCourse() {
       }));
     }
   };
+  const handleImageChange = (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setFormData((prev) => ({
+        ...prev,
+        coverImage: reader.result
+      }));
+    };
+    reader.readAsDataURL(file);
+  }
+};
+
 
   const validateForm = () => {
     const newErrors = {};
@@ -80,7 +96,9 @@ function AddCourse() {
     if (!formData.fees) newErrors.fees = 'Fees is required';
     if (!formData.offerDaysLeft) newErrors.offerDaysLeft = 'Offer days left is required';
     if (!formData.courseRating) newErrors.courseRating = 'Course rating is required';
+    if (!formData.coverimage) newErrors.coverImage = 'cover image is required'
     if (!formData.description) newErrors.description = 'Description is required';
+    if (!formData.learnings) newErrors.learnings = 'learnings is required'
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -111,8 +129,8 @@ function AddCourse() {
       offerDaysLeft: '',
       courseRating: '',
       description: '',
-      learnings: 'Key learning outcomes:\n• Comprehensive understanding of core concepts\n• Hands-on practical experience\n• Industry-relevant skills development\n• Project-based learning approach',
-      requirements: 'Prerequisites:\n• Basic computer knowledge\n• Willingness to learn\n• Commitment to complete the course\n• Access to computer/laptop'
+      learnings: '',
+      requirements: '• A laptop or desktop computer (Windows or Mac) with a Stable internet connection\n• Ability to use a browser, navigate folders, and install software\n• Motivation to build real-world projects through hands-on learning\n• Creativity and a willingness to explore new skills in tech, design, business, or content creation\n •No prior experience required (unless specified for advanced modules)'
     });
     setErrors({});
   };
@@ -316,6 +334,8 @@ function AddCourse() {
                 name="offerDaysLeft"
                 value={formData.offerDaysLeft}
                 onChange={handleChange}
+                min='0'
+                max='25'
                 placeholder="Enter number of days"
                 className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                   errors.offerDaysLeft ? 'border-red-300 bg-red-50' : 'border-slate-200'
@@ -358,6 +378,33 @@ function AddCourse() {
               )}
             </div>
           </div>
+
+          {/* Cover Image Upload */}
+          <div className="space-y-2">
+            <label className="block text-sm font-bold text-slate-700">
+              Cover Image
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4
+                file:rounded-2xl file:border-0
+                file:text-sm file:font-semibold
+                file:bg-blue-50 file:text-blue-700
+                hover:file:bg-blue-100 transition-all duration-200"
+            />
+            {formData.coverImage && (
+              <div className="mt-3">
+                <img
+                  src={formData.coverImage}
+                  alt="Cover Preview"
+                  className="rounded-xl shadow-md max-h-64 object-contain border border-slate-200"
+                />
+              </div>
+            )}
+          </div>
+
 
           {/* Description */}
           <div className="space-y-2">
