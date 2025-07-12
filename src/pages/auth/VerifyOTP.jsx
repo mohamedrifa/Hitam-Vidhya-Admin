@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { verifyOTP, resendOTP } from '../services/auth'
+import { verifyOTP, resendOTP } from '../../services/auth'
 import Input from '../components/Input'
 import Button from '../components/Button'
 

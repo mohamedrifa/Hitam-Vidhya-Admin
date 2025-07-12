@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { login } from '../services/auth'
+import { login } from '../../services/auth'
 import Input from '../components/Input'
 import Button from '../components/Button'
 
