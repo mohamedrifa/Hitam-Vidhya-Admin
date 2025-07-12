@@ -1,6 +1,9 @@
 import { Routes, Route } from 'react-router-dom'
 import Layout from './Layout/Layout'
 import Dashboard from './pages/dashboard/Dashboard'
+import Enquiry from './pages/dashboard/enquiry/Enquiry'
+import AddCourse from './pages/dashboard/addcourse/AddCourse'
+import ManageCourses from './pages/dashboard/managecourse/ManageCourse'
 // import AuthLayout from './components/AuthLayout'
 // import Dashboard from './pages/Dashboard'
 // import Login from './pages/Login'
@@ -17,6 +20,9 @@ function App() {
     <>
     <Layout>
       <Dashboard/>
+      <Enquiry/>
+      <AddCourse/>
+      <ManageCourses/>
     </Layout>
     </>
     // <Routes>
