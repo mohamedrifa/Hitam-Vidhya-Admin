@@ -1,25 +1,27 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
-  PlusIcon, PencilIcon, TrashIcon, ArrowDownTrayIcon,
-  MagnifyingGlassIcon, AcademicCapIcon, BookOpenIcon, FunnelIcon, SparklesIcon
+  PlusIcon,
+  PencilIcon,
+  TrashIcon,
+  ArrowDownTrayIcon,
+  MagnifyingGlassIcon,
+  AcademicCapIcon,
+  BookOpenIcon,
+  FunnelIcon,
+  SparklesIcon
 } from '@heroicons/react/24/outline';
+import { useData } from '../../../context/DataContext';
 
 function ManageCourses() {
+  const { courses, deleteCourse } = useData();
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
 
-  const [courses, setCourses] = useState([
-    { id: 1, category: 'IT', courseName: 'Full Stack Web Development', courseType: 'Certification', duration: '6 months', price: '₹45,000', createdAt: '2024-01-15' },
-    { id: 2, category: 'IT', courseName: 'Data Science & Analytics', courseType: 'Diploma', duration: '12 months', price: '₹75,000', createdAt: '2024-01-14' },
-    { id: 3, category: 'Non-IT', courseName: 'Digital Marketing', courseType: 'Certification', duration: '4 months', price: '₹25,000', createdAt: '2024-01-13' },
-    { id: 4, category: 'IT', courseName: 'Mobile App Development', courseType: 'Certification', duration: '8 months', price: '₹55,000', createdAt: '2024-01-12' },
-    { id: 5, category: 'Non-IT', courseName: 'Graphic Design', courseType: 'Diploma', duration: '10 months', price: '₹35,000', createdAt: '2024-01-11' }
-  ]);
-
   const handleDelete = (id) => {
     if (window.confirm('Are you sure you want to delete this course?')) {
-      setCourses(courses.filter(course => course.id !== id));
+      deleteCourse(id);
     }
   };
 
@@ -35,7 +37,7 @@ function ManageCourses() {
       headers.join(','),
       ...filteredCourses.map(course => 
         [course.category, course.courseName, course.courseType, 
-         course.duration, course.price, course.createdAt].join(',')
+         course.duration, `₹${course.fees}`, course.createdAt].join(',')
       )
     ].join('\n');
 
@@ -49,65 +51,70 @@ function ManageCourses() {
   };
 
   return (
-    <div className="p-6 space-y-8 bg-gray-100 min-h-screen">
+    <div className="p-6 space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-4xl font-bold text-[#018002]">Manage Courses</h1>
-          <p className="mt-2 text-gray-600 font-medium">Add, edit, and manage course offerings</p>
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-800 via-slate-700 to-slate-600 bg-clip-text text-transparent">
+            Manage Courses
+          </h1>
+          <p className="mt-2 text-slate-600 font-medium">Add, edit, and manage course offerings</p>
         </div>
         <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-2 bg-white rounded-xl px-4 py-2 border border-gray-200">
-            <BookOpenIcon className="w-5 h-5 text-gray-500" />
-            <span className="text-sm font-medium text-gray-600">{filteredCourses.length} Courses</span>
+          <div className="flex items-center space-x-2 bg-white/80 backdrop-blur-sm rounded-xl px-4 py-2 border border-slate-200/60">
+            <BookOpenIcon className="w-5 h-5 text-slate-500" />
+            <span className="text-sm font-medium text-slate-600">{filteredCourses.length} Courses</span>
           </div>
-          <Link
-            to="/add-course"
-            className="group flex items-center space-x-2 px-6 py-3 bg-[#f5c600] hover:bg-[#018002] text-black hover:text-white rounded-xl transition duration-300 font-semibold shadow"
+          <button
+            onClick={() => navigate('/app/add-course')}
+            className="group flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-semibold shadow-lg shadow-blue-200/50 hover:shadow-xl hover:scale-105"
           >
-            <PlusIcon className="w-5 h-5 group-hover:rotate-90 transition-transform" />
+            <PlusIcon className="w-5 h-5 group-hover:rotate-90 transition-transform duration-200" />
             <span>Add Course</span>
-          </Link>
+          </button>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl shadow p-6 border border-gray-200">
+      <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg shadow-slate-200/50 p-8 border border-slate-200/60">
         <div className="flex items-center space-x-3 mb-6">
-          <div className="p-2 bg-[#018002] rounded-xl">
+          <div className="p-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl">
             <FunnelIcon className="w-5 h-5 text-white" />
           </div>
-          <h3 className="text-lg font-bold text-[#018002]">Filter & Search</h3>
+          <h3 className="text-lg font-bold text-slate-800">Filter & Search</h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          {/* Search */}
           <div className="relative md:col-span-2">
-            <MagnifyingGlassIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <MagnifyingGlassIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
             <input
               type="text"
               placeholder="Search courses..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#f5c600] transition"
+              className="w-full pl-12 pr-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium placeholder-slate-400 transition-all duration-200"
             />
           </div>
 
+          {/* Category Filter */}
           <div className="relative">
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#f5c600] transition"
+              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium appearance-none cursor-pointer transition-all duration-200"
             >
               <option value="all">All Categories</option>
               <option value="IT">IT</option>
               <option value="Non-IT">Non-IT</option>
             </select>
-            <AcademicCapIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+            <AcademicCapIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
           </div>
 
+          {/* Export Button */}
           <button
             onClick={exportToExcel}
-            className="flex items-center justify-center space-x-2 px-6 py-3 bg-[#f5c600] hover:bg-[#018002] text-black hover:text-white rounded-xl transition duration-300 font-semibold shadow"
+            className="flex items-center justify-center space-x-2 px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-2xl hover:from-emerald-600 hover:to-teal-600 transition-all duration-200 font-semibold shadow-lg shadow-emerald-200/50 hover:shadow-xl hover:scale-105"
           >
             <ArrowDownTrayIcon className="w-5 h-5" />
             <span>Export Excel</span>
@@ -116,39 +123,81 @@ function ManageCourses() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
+      <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg shadow-slate-200/50 border border-slate-200/60 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-slate-200">
+            <thead className="bg-gradient-to-r from-slate-50 to-slate-100">
               <tr>
-                {['Category', 'Course Name', 'Course Type', 'Duration', 'Price', 'Actions'].map(header => (
-                  <th key={header} className="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">{header}</th>
-                ))}
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  Category
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  Course Name
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  Course Type
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  Duration
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  Price
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  Actions
+                </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-100">
+            <tbody className="bg-white divide-y divide-slate-100">
               {filteredCourses.map((course) => (
-                <tr key={course.id}>
-                  <td className="px-6 py-4">
-                    <span className={`px-3 py-1 text-xs font-bold rounded-full ${
-                      course.category === 'IT'
-                        ? 'bg-blue-100 text-blue-800'
-                        : 'bg-purple-100 text-purple-800'
+                <tr key={course.id} className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-indigo-50/50 transition-all duration-200">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
+                      course.category === 'IT' 
+                        ? 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border-blue-200' 
+                        : 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 border-purple-200'
                     }`}>
                       {course.category}
                     </span>
                   </td>
-                  <td className="px-6 py-4">{course.courseName}</td>
-                  <td className="px-6 py-4">{course.courseType}</td>
-                  <td className="px-6 py-4">{course.duration}</td>
-                  <td className="px-6 py-4 font-bold">{course.price}</td>
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center">
+                      <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center">
+                        <SparklesIcon className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="ml-3">
+                        <div className="text-sm font-bold text-slate-900">{course.courseName}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
+                      course.courseType === 'Certification' 
+                        ? 'bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-800 border-emerald-200' 
+                        : 'bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 border-amber-200'
+                    }`}>
+                      {course.courseType}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">
+                    {course.duration}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
+                    ₹{course.fees}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
                     <div className="flex space-x-3">
-                      <Link to={`/edit-course/${course.id}`} className="p-2 rounded-full bg-yellow-100 text-yellow-700 hover:bg-yellow-200 transition">
-                        <PencilIcon className="w-4 h-4" />
-                      </Link>
-                      <button onClick={() => handleDelete(course.id)} className="p-2 rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition">
-                        <TrashIcon className="w-4 h-4" />
+                      <button
+                        onClick={() => navigate(`/app/edit-course/${course.id}`)}
+                        className="group p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700 transition-all duration-200 hover:scale-110"
+                      >
+                        <PencilIcon className="w-4 h-4 group-hover:rotate-12 transition-transform duration-200" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(course.id)}
+                        className="group p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 transition-all duration-200 hover:scale-110"
+                      >
+                        <TrashIcon className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
                       </button>
                     </div>
                   </td>
@@ -160,9 +209,9 @@ function ManageCourses() {
 
         {filteredCourses.length === 0 && (
           <div className="text-center py-16">
-            <AcademicCapIcon className="mx-auto h-12 w-12 text-gray-400" />
-            <h3 className="mt-4 text-lg font-semibold text-gray-900">No courses found</h3>
-            <p className="mt-2 text-gray-500">No courses match your current filter criteria.</p>
+            <AcademicCapIcon className="mx-auto h-12 w-12 text-slate-400" />
+            <h3 className="mt-4 text-lg font-semibold text-slate-900">No courses found</h3>
+            <p className="mt-2 text-slate-500">No courses match your current filter criteria.</p>
           </div>
         )}
       </div>

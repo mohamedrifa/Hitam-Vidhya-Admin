@@ -22,6 +22,7 @@ import {
   ArcElement,
   BarElement,
 } from 'chart.js';
+import { useData } from '../../context/DataContext';
 
 ChartJS.register(
   CategoryScale,
@@ -36,21 +37,27 @@ ChartJS.register(
 );
 
 function Dashboard() {
-  const stats = [
+  const { getDashboardStats } = useData();
+  const stats = getDashboardStats();
+
+  // Stats Cards Data
+  const statsCards = [
     {
       name: 'Total Enquiries',
       subtitle: 'This Month',
-      value: '156',
+      value: stats.totalEnquiriesThisMonth.toString(),
       icon: UserGroupIcon,
       gradient: 'from-blue-500 to-cyan-500',
-      change: '+12%',
-      changeType: 'increase',
+      change: stats.totalEnquiriesLastMonth > 0 
+        ? `${Math.round(((stats.totalEnquiriesThisMonth - stats.totalEnquiriesLastMonth) / stats.totalEnquiriesLastMonth) * 100)}%`
+        : '+100%',
+      changeType: stats.totalEnquiriesThisMonth >= stats.totalEnquiriesLastMonth ? 'increase' : 'decrease',
       bgPattern: 'bg-blue-50'
     },
     {
       name: 'Weekly Enquiries',
       subtitle: 'This Week',
-      value: '42',
+      value: stats.weeklyEnquiries.toString(),
       icon: CalendarDaysIcon,
       gradient: 'from-emerald-500 to-teal-500',
       change: '+8%',
@@ -60,7 +67,7 @@ function Dashboard() {
     {
       name: 'Interested Students',
       subtitle: 'Active Leads',
-      value: '89',
+      value: stats.interestedStudents.toString(),
       icon: HeartIcon,
       gradient: 'from-pink-500 to-rose-500',
       change: '+15%',
@@ -70,7 +77,7 @@ function Dashboard() {
     {
       name: 'Pending Enquiries',
       subtitle: 'Need Follow-up',
-      value: '23',
+      value: stats.pendingEnquiries.toString(),
       icon: ClockIcon,
       gradient: 'from-amber-500 to-orange-500',
       change: '-5%',
@@ -79,30 +86,34 @@ function Dashboard() {
     },
   ];
 
-  const lineChartData = {
-    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  // Chart 1: Bar Chart - Last Month vs This Month Enquiries
+  const barChartData = {
+    labels: ['Last Month', 'This Month'],
     datasets: [
       {
-        label: 'Enquiries',
-        data: [12, 19, 15, 25, 22, 18, 24],
-        borderColor: 'rgb(59, 130, 246)',
-        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-        tension: 0.4,
-        borderWidth: 3,
-        pointBackgroundColor: 'rgb(59, 130, 246)',
-        pointBorderColor: '#fff',
-        pointBorderWidth: 2,
-        pointRadius: 6,
-        pointHoverRadius: 8,
+        label: 'Total Enquiries',
+        data: [stats.totalEnquiriesLastMonth, stats.totalEnquiriesThisMonth],
+        backgroundColor: [
+          'rgba(147, 51, 234, 0.8)',
+          'rgba(59, 130, 246, 0.8)',
+        ],
+        borderColor: [
+          'rgba(147, 51, 234, 1)',
+          'rgba(59, 130, 246, 1)',
+        ],
+        borderWidth: 2,
+        borderRadius: 8,
+        borderSkipped: false,
       },
     ],
   };
 
+  // Chart 2: Pie Chart - Status Distribution
   const pieChartData = {
     labels: ['Not Enquiry', 'Interested', 'Not Interested'],
     datasets: [
       {
-        data: [45, 89, 22],
+        data: [stats.pendingEnquiries, stats.interestedStudents, stats.notInterestedStudents],
         backgroundColor: [
           'rgba(148, 163, 184, 0.8)',
           'rgba(34, 197, 94, 0.8)',
@@ -119,26 +130,32 @@ function Dashboard() {
     ],
   };
 
-  const barChartData = {
-    labels: ['Web Development', 'Data Science', 'Mobile App', 'UI/UX Design', 'Digital Marketing'],
+  // Chart 3: Line Chart - Last Month vs This Month Interested Students
+  const lineChartData = {
+    labels: ['Last Month', 'This Month'],
     datasets: [
       {
-        label: 'Interest Level',
-        data: [65, 59, 80, 81, 56],
-        backgroundColor: 'rgba(147, 51, 234, 0.8)',
-        borderColor: 'rgba(147, 51, 234, 1)',
-        borderWidth: 1,
-        borderRadius: 8,
-        borderSkipped: false,
+        label: 'Interested Students',
+        data: [stats.lastMonthInterested, stats.currentMonthInterested],
+        borderColor: 'rgb(59, 130, 246)',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        tension: 0.4,
+        borderWidth: 3,
+        pointBackgroundColor: 'rgb(59, 130, 246)',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 8,
+        pointHoverRadius: 10,
       },
     ],
   };
 
+  // Chart 4: Doughnut Chart - IT vs Non-IT Courses
   const doughnutChartData = {
     labels: ['IT Courses', 'Non-IT Courses'],
     datasets: [
       {
-        data: [120, 36],
+        data: [stats.itCourses, stats.nonItCourses],
         backgroundColor: [
           'rgba(59, 130, 246, 0.8)',
           'rgba(249, 115, 22, 0.8)',
@@ -195,6 +212,24 @@ function Dashboard() {
     }
   };
 
+  const pieChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: {
+          padding: 20,
+          usePointStyle: true,
+          font: {
+            size: 12,
+            weight: '500'
+          }
+        }
+      },
+    }
+  };
+
   return (
     <div className="p-6 space-y-8">
       {/* Header */}
@@ -218,7 +253,7 @@ function Dashboard() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => (
+        {statsCards.map((stat, index) => (
           <div key={index} className="group relative">
             <div className={`absolute inset-0 ${stat.bgPattern} rounded-3xl transform rotate-1 group-hover:rotate-2 transition-transform duration-300`} />
             <div className="relative bg-white/90 backdrop-blur-sm rounded-3xl p-6 border border-slate-200/60 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
@@ -254,22 +289,24 @@ function Dashboard() {
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Chart 1: Bar Chart - Last Month vs This Month */}
         <div className="bg-white/90 rounded-3xl p-8 border border-slate-200 shadow-lg">
           <div className="flex justify-between mb-6">
             <div>
-              <h3 className="text-xl font-bold text-slate-800">Enquiry Trend</h3>
-              <p className="text-sm text-slate-500 font-medium">This Week Performance</p>
+              <h3 className="text-xl font-bold text-slate-800">Monthly Enquiry Comparison</h3>
+              <p className="text-sm text-slate-500 font-medium">Last Month vs This Month</p>
             </div>
             <div className="flex items-center space-x-2">
-              <TrendingUpIcon className="w-5 h-5 text-blue-500" />
-              <span className="text-sm font-semibold text-blue-600">+12% Growth</span>
+              <TrendingUpIcon className="w-5 h-5 text-purple-500" />
+              <span className="text-sm font-semibold text-purple-600">Monthly Trend</span>
             </div>
           </div>
           <div className="h-64">
-            <Line data={lineChartData} options={chartOptions} />
+            <Bar data={barChartData} options={chartOptions} />
           </div>
         </div>
 
+        {/* Chart 2: Pie Chart - Status Distribution */}
         <div className="bg-white/90 rounded-3xl p-8 border border-slate-200 shadow-lg">
           <div className="flex justify-between mb-6">
             <div>
@@ -279,36 +316,43 @@ function Dashboard() {
             <div className="w-3 h-3 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full animate-pulse"></div>
           </div>
           <div className="h-64">
-            <Pie data={pieChartData} options={chartOptions} />
+            <Pie data={pieChartData} options={pieChartOptions} />
           </div>
         </div>
 
+        {/* Chart 3: Line Chart - Interested Students Trend */}
         <div className="bg-white/90 rounded-3xl p-8 border border-slate-200 shadow-lg">
           <div className="flex justify-between mb-6">
             <div>
-              <h3 className="text-xl font-bold text-slate-800">Interest per Course</h3>
-              <p className="text-sm text-slate-500 font-medium">Popular Course Categories</p>
+              <h3 className="text-xl font-bold text-slate-800">Interested Students Trend</h3>
+              <p className="text-sm text-slate-500 font-medium">Last Month vs This Month</p>
             </div>
-            <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold">Top Performers</span>
+            <div className="flex items-center space-x-2">
+              <TrendingUpIcon className="w-5 h-5 text-blue-500" />
+              <span className="text-sm font-semibold text-blue-600">Interest Growth</span>
+            </div>
           </div>
           <div className="h-64">
-            <Bar data={barChartData} options={chartOptions} />
+            <Line data={lineChartData} options={chartOptions} />
           </div>
         </div>
 
+        {/* Chart 4: Doughnut Chart - IT vs Non-IT */}
         <div className="bg-white/90 rounded-3xl p-8 border border-slate-200 shadow-lg">
           <div className="flex justify-between mb-6">
             <div>
-              <h3 className="text-xl font-bold text-slate-800">IT vs Non-IT Enquiries</h3>
-              <p className="text-sm text-slate-500 font-medium">Category Distribution</p>
+              <h3 className="text-xl font-bold text-slate-800">Course Categories</h3>
+              <p className="text-sm text-slate-500 font-medium">IT vs Non-IT Distribution</p>
             </div>
             <div className="flex items-center space-x-2">
               <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-              <span className="text-xs font-medium text-slate-600">77% IT</span>
+              <span className="text-xs font-medium text-slate-600">
+                {Math.round((stats.itCourses / (stats.itCourses + stats.nonItCourses)) * 100)}% IT
+              </span>
             </div>
           </div>
           <div className="h-64">
-            <Doughnut data={doughnutChartData} options={chartOptions} />
+            <Doughnut data={doughnutChartData} options={pieChartOptions} />
           </div>
         </div>
       </div>

@@ -10,14 +10,16 @@ import {
   CheckCircleIcon,
   XCircleIcon
 } from '@heroicons/react/24/outline';
+import { useData } from '../../../context/DataContext';
 
 function AddCourse() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { addCourse, updateCourse, getCourseById } = useData();
   const isEditing = Boolean(id);
 
   const [formData, setFormData] = useState({
-    courseCategory: '',
+    category: '',
     courseName: '',
     courseType: '',
     courseLevel: '',
@@ -32,25 +34,26 @@ function AddCourse() {
 
   const [errors, setErrors] = useState({});
 
-  // Sample course data for editing
   useEffect(() => {
-    if (isEditing) {
-      const sampleCourse = {
-        courseCategory: 'IT',
-        courseName: 'Full Stack Web Development',
-        courseType: 'Certification',
-        courseLevel: 'Intermediate',
-        duration: '6 months',
-        fees: '45000',
-        offerDaysLeft: '15',
-        courseRating: '4.5',
-        description: 'Comprehensive full-stack web development course covering modern technologies and frameworks.',
-        learnings: 'Key learning outcomes:\n• HTML, CSS, JavaScript fundamentals\n• React.js and Node.js development\n• Database design and management\n• API development and integration\n• Deployment and hosting',
-        requirements: 'Prerequisites:\n• Basic programming knowledge\n• Understanding of web technologies\n• Computer with internet connection\n• Commitment to 20+ hours per week'
-      };
-      setFormData(sampleCourse);
+    if (isEditing && id) {
+      const course = getCourseById(id);
+      if (course) {
+        setFormData({
+          category: course.category,
+          courseName: course.courseName,
+          courseType: course.courseType,
+          courseLevel: course.courseLevel,
+          duration: course.duration,
+          fees: course.fees,
+          offerDaysLeft: course.offerDaysLeft,
+          courseRating: course.courseRating,
+          description: course.description,
+          learnings: course.learnings,
+          requirements: course.requirements
+        });
+      }
     }
-  }, [isEditing]);
+  }, [isEditing, id, getCourseById]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -69,7 +72,7 @@ function AddCourse() {
   const validateForm = () => {
     const newErrors = {};
 
-    if (!formData.courseCategory) newErrors.courseCategory = 'Course category is required';
+    if (!formData.category) newErrors.category = 'Course category is required';
     if (!formData.courseName) newErrors.courseName = 'Course name is required';
     if (!formData.courseType) newErrors.courseType = 'Course type is required';
     if (!formData.courseLevel) newErrors.courseLevel = 'Course level is required';
@@ -86,15 +89,20 @@ function AddCourse() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (validateForm()) {
-      console.log('Course data:', formData);
-      alert(isEditing ? 'Course updated successfully!' : 'Course added successfully!');
-      navigate('/manage-courses');
+      if (isEditing) {
+        updateCourse(id, formData);
+        alert('Course updated successfully!');
+      } else {
+        addCourse(formData);
+        alert('Course added successfully!');
+      }
+      navigate('/app/dashboard');
     }
   };
 
   const handleClear = () => {
     setFormData({
-      courseCategory: '',
+      category: '',
       courseName: '',
       courseType: '',
       courseLevel: '',
@@ -114,7 +122,7 @@ function AddCourse() {
       {/* Header */}
       <div className="flex items-center space-x-4">
         <button
-          onClick={() => navigate('/manage-courses')}
+          onClick={() => navigate('/app/dashboard')}
           className="group p-3 rounded-2xl bg-white/80 backdrop-blur-sm border border-slate-200/60 hover:bg-slate-50 text-slate-600 hover:text-slate-800 transition-all duration-200 hover:scale-105 shadow-lg shadow-slate-200/50"
         >
           <ArrowLeftIcon className="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-200" />
@@ -150,11 +158,11 @@ function AddCourse() {
               </label>
               <div className="relative">
                 <select
-                  name="courseCategory"
-                  value={formData.courseCategory}
+                  name="category"
+                  value={formData.category}
                   onChange={handleChange}
                   className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
-                    errors.courseCategory ? 'border-red-300 bg-red-50' : 'border-slate-200'
+                    errors.category ? 'border-red-300 bg-red-50' : 'border-slate-200'
                   }`}
                 >
                   <option value="">Select Category</option>
@@ -163,10 +171,10 @@ function AddCourse() {
                 </select>
                 <AcademicCapIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
               </div>
-              {errors.courseCategory && (
+              {errors.category && (
                 <p className="text-sm text-red-600 flex items-center space-x-1">
                   <XCircleIcon className="w-4 h-4" />
-                  <span>{errors.courseCategory}</span>
+                  <span>{errors.category}</span>
                 </p>
               )}
             </div>

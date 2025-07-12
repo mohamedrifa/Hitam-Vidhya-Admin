@@ -8,71 +8,17 @@ import {
   ChartBarIcon,
   AdjustmentsHorizontalIcon
 } from '@heroicons/react/24/outline';
+import { useData } from '../../../context/DataContext';
 
 function Enquiry() {
+  const { enquiries, updateEnquiryStatus } = useData();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  // Sample data - replace with real data
-  const [enquiries, setEnquiries] = useState([
-    {
-      id: 1,
-      name: 'John Doe',
-      email: 'john.doe@email.com',
-      phone: '+91 9876543210',
-      courseCategory: 'IT',
-      courseName: 'Web Development',
-      contactDate: '2024-01-15',
-      status: 'Not Enquiry'
-    },
-    {
-      id: 2,
-      name: 'Jane Smith',
-      email: 'jane.smith@email.com',
-      phone: '+91 9876543211',
-      courseCategory: 'IT',
-      courseName: 'Data Science',
-      contactDate: '2024-01-14',
-      status: 'Interested'
-    },
-    {
-      id: 3,
-      name: 'Mike Johnson',
-      email: 'mike.johnson@email.com',
-      phone: '+91 9876543212',
-      courseCategory: 'Non-IT',
-      courseName: 'Digital Marketing',
-      contactDate: '2024-01-13',
-      status: 'Not Interested'
-    },
-    {
-      id: 4,
-      name: 'Sarah Wilson',
-      email: 'sarah.wilson@email.com',
-      phone: '+91 9876543213',
-      courseCategory: 'IT',
-      courseName: 'Mobile App Development',
-      contactDate: '2024-01-12',
-      status: 'Interested'
-    },
-    {
-      id: 5,
-      name: 'David Brown',
-      email: 'david.brown@email.com',
-      phone: '+91 9876543214',
-      courseCategory: 'Non-IT',
-      courseName: 'Graphic Design',
-      contactDate: '2024-01-11',
-      status: 'Not Enquiry'
-    }
-  ]);
-
   const handleStatusChange = (id, newStatus) => {
-    setEnquiries(enquiries.map(enquiry => 
-      enquiry.id === id ? { ...enquiry, status: newStatus } : enquiry
-    ));
+    updateEnquiryStatus(id, newStatus);
   };
 
   const getStatusColor = (status) => {
@@ -141,7 +87,7 @@ function Enquiry() {
       {/* Filters */}
       <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg shadow-slate-200/50 p-8 border border-slate-200/60">
         <div className="flex items-center space-x-3 mb-6">
-          <div className="p-2 bg-gradient-to-r from-green-500 to-green-300 rounded-xl">
+          <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-xl">
             <AdjustmentsHorizontalIcon className="w-5 h-5 text-white" />
           </div>
           <h3 className="text-lg font-bold text-slate-800">Filter & Search</h3>
@@ -156,7 +102,7 @@ function Enquiry() {
               placeholder="Search enquiries..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium placeholder-slate-400 transition-all duration-200"
+              className="w-full pl-12 pr-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium placeholder-slate-400 transition-all duration-200"
             />
           </div>
 
@@ -165,7 +111,7 @@ function Enquiry() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium appearance-none cursor-pointer transition-all duration-200"
+              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium appearance-none cursor-pointer transition-all duration-200"
             >
               <option value="all">All Status</option>
               <option value="Not Enquiry">Not Enquiry</option>
@@ -181,7 +127,7 @@ function Enquiry() {
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200"
+              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200"
             />
             <CalendarIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
           </div>
@@ -192,7 +138,7 @@ function Enquiry() {
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200"
+              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200"
             />
             <CalendarIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
           </div>
@@ -241,10 +187,10 @@ function Enquiry() {
             </thead>
             <tbody className="bg-white divide-y divide-slate-100">
               {filteredEnquiries.map((enquiry) => (
-                <tr key={enquiry.id} className="hover:bg-gradient-to-r hover:from-green-50/50 hover:to-green-50/50 transition-all duration-200">
+                <tr key={enquiry.id} className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-indigo-50/50 transition-all duration-200">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
-                      <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-green-300 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                      <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
                         {enquiry.name.charAt(0)}
                       </div>
                       <div className="ml-3">
@@ -261,7 +207,7 @@ function Enquiry() {
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
                       enquiry.courseCategory === 'IT' 
-                        ? 'bg-gradient-to-r from-green-100 to-cyan-100 text-green-800 border-green-200' 
+                        ? 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border-blue-200' 
                         : 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 border-purple-200'
                     }`}>
                       {enquiry.courseCategory}
@@ -277,7 +223,7 @@ function Enquiry() {
                     <select
                       value={enquiry.status}
                       onChange={(e) => handleStatusChange(enquiry.id, e.target.value)}
-                      className={`px-3 py-2 text-xs font-bold rounded-xl border-2 focus:ring-2 focus:ring-green-500 cursor-pointer transition-all duration-200 ${getStatusColor(enquiry.status)}`}
+                      className={`px-3 py-2 text-xs font-bold rounded-xl border-2 focus:ring-2 focus:ring-blue-500 cursor-pointer transition-all duration-200 ${getStatusColor(enquiry.status)}`}
                     >
                       <option value="Not Enquiry">Not Enquiry</option>
                       <option value="Interested">Interested</option>

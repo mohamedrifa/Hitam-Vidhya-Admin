@@ -35,7 +35,7 @@ const NavBar = () => {
           {/* Logo */}
           <div className="flex items-center space-x-8">
             <h1
-              className="text-xl font-bold text-gray-900 hover:text-green-600 transition-colors"
+              className="text-xl font-bold text-gray-900 hover:text-green-600 transition-colors cursor-pointer"
               onClick={() => navigate('/app')}
             >
               Hitam Groups
@@ -58,9 +58,9 @@ const NavBar = () => {
                   <div className="py-1">
                     {[
                       { id: 'home', label: 'Home', path: '/app', icon: Home },
-                      { id: 'dashboard', label: 'Dashboard', path: '/app/dashboard', icon: BarChart3 },
+                      { id: 'dashboard', label: 'Dashboard', path: '/app/new-post', icon: BarChart3 },
                       { id: 'enquiry', label: 'Enquiry', path: '/app/drafts', icon: FileText },
-                      { id: 'manage-courses', label: 'Manage Courses', path: '/app/new-post', icon: SquarePlus },
+                      { id: 'manage-courses', label: 'Manage Courses', path: '/app/dashboard', icon: SquarePlus },
                     ].map(({ id, label, path, icon: Icon }) => (
                       <button
                         key={id}
@@ -80,7 +80,6 @@ const NavBar = () => {
 
             </div>
 
-            {/* Profile Dropdown with arrow on the left */}
             <div className="relative" ref={profileRef}>
               <button
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
@@ -89,7 +88,7 @@ const NavBar = () => {
                 <ChevronDown className="h-4 w-4 mr-2 text-gray-400" />
                 <div className="h-8 w-8 rounded-full bg-gray-200 overflow-hidden border border-gray-300">
                   <img
-                    src="https://www.pngplay.com/wp-content/uploads/12/User-Avatar-Profile-Transparent-Clip-Art-PNG.png" // replace with your profile image
+                    src="https://www.pngplay.com/wp-content/uploads/12/User-Avatar-Profile-Transparent-Clip-Art-PNG.png"
                     alt="Profile"
                     className="h-full w-full object-cover"
                   />

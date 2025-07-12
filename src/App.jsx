@@ -1,9 +1,14 @@
-import { Routes, Route } from 'react-router-dom'
-import Layout from './Layout/Layout'
-import Dashboard from './pages/dashboard/Dashboard'
-import Enquiry from './pages/dashboard/enquiry/Enquiry'
-import AddCourse from './pages/dashboard/addcourse/AddCourse'
-import ManageCourses from './pages/dashboard/managecourse/ManageCourse'
+import React, { useState } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import { DataProvider } from './context/DataContext';
+
+import Dashboard from './pages/dashboard/Dashboard';
+import ManageCourses from './pages/dashboard/managecourse/ManageCourse';
+import Enquiry from './pages/dashboard/enquiry/Enquiry';
+import AddCourse from './pages/dashboard/addcourse/AddCourse';
+import Layout from './Layout/Layout';
+import ProfilePage from './pages/dashboard/profilepage/ProfilePage';
+
 // import AuthLayout from './components/AuthLayout'
 // import Dashboard from './pages/Dashboard'
 // import Login from './pages/Login'
@@ -13,18 +18,23 @@ import ManageCourses from './pages/dashboard/managecourse/ManageCourse'
 // import ResetPassword from './pages/ResetPassword'
 // import ProtectedRoute from './utils/ProtectedRoute'
 
-
-
 function App() {
   return (
-    <>
-    <Layout>
-      <Dashboard/>
-      <Enquiry/>
-      <AddCourse/>
-      <ManageCourses/>
-    </Layout>
-    </>
+    <DataProvider>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/app" element={<Dashboard />} />
+          <Route path="/app/new-post" element={<Dashboard />} />
+          <Route path="/app/dashboard" element={<ManageCourses />} />
+          <Route path="/app/drafts" element={<Enquiry />} />
+          <Route path="/app/add-course" element={<AddCourse />} />
+          <Route path="/app/edit-course/:id" element={<AddCourse />} />
+          <Route path='/app/profile' element={<ProfilePage/>}/>
+        </Routes>
+      </Layout>
+    </DataProvider>
+
     // <Routes>
     //   <Route element={<AuthLayout />}>
     //     <Route path="/login" element={<Login />} />
@@ -46,4 +56,4 @@ function App() {
   )
 }
 
-export default App
+export default App;

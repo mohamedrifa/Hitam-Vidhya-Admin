@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import NavBar from '../components/navbar/NavBar'
-import SideBar from '../components/navbar/Sidebar';
+import NavBar from '../components/navbar/NavBar';
+import SideBar from '../components/navbar/SideBar';
 
 function Layout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -22,8 +22,6 @@ function Layout({ children }) {
         >
           <SideBar />
         </div>
-
-        {/* Backdrop overlay on mobile */}
         {sidebarOpen && (
           <div
             className="fixed inset-0 z-30 bg-black bg-opacity-50 lg:hidden"
@@ -31,7 +29,6 @@ function Layout({ children }) {
           />
         )}
 
-        {/* Main Content Area */}
         <main className="flex-1 mt-16 p-4 h-[calc(100vh-4rem)] overflow-y-auto bg-gray-50">
           {/* If routing is setup, show <Outlet />, else fallback to children */}
           {children || <Outlet />}

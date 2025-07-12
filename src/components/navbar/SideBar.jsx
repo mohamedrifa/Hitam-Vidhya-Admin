@@ -14,14 +14,13 @@ function SideBar({ onClose }) {
     { id: 'manage-courses', label: 'Manage Courses', icon: PlusSquare, path: '/app/dashboard' },
   ];
 
-
   const handleNavigate = (path) => {
     navigate(path);
     onClose?.();
   };
 
   return (
-    <div className="w-64 h-full bg-white border-r border-gray-200 flex flex-col" >
+    <div className="w-64 h-full bg-white border-r border-gray-200 flex flex-col">
       {/* Header */}
       <div className="p-6 border-b border-gray-200 flex justify-between items-center mt-16">
         <div>
