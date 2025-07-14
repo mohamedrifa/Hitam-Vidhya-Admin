@@ -121,8 +121,9 @@ function AddCourse() {
     if (!formData.course_level) newErrors.course_level = 'Course level is required';
     if (!formData.duration) newErrors.duration = 'Duration is required';
     if (!formData.fees) newErrors.fees = 'Fees is required';
-    if (!formData.days_left) newErrors.days_left = 'Offer days left is required';
-    if (!formData.ratings) newErrors.ratings = 'Course rating is required';
+    if (formData.days_left <= 0) {newErrors.days_left = 'Offer days must be more than 0';}
+    if (formData.discount < 0 || formData.discount > 100) {newErrors.discount = 'Discount must be between 0% and 100%';}
+    if (formData.ratings < 0 || formData.ratings > 5) {newErrors.ratings = 'Rating must be between 0 and 5';}
     if (!formData.description) newErrors.description = 'Description is required';
     if (!formData.template_image) newErrors.template_image = 'Cover image is required';
     setErrors(newErrors);
@@ -160,7 +161,7 @@ function AddCourse() {
     });
     setErrors({});
   };
-
+  
   return (
     <div className="p-6 space-y-8">
       {/* Header */}
@@ -230,18 +231,18 @@ function AddCourse() {
               </label>
               <input
                 type="text"
-                name="courseName"
-                value={formData.courseName}
+                name="name"
+                value={formData.name}
                 onChange={handleChange}
                 placeholder="Enter course name"
                 className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
-                  errors.courseName ? 'border-red-300 bg-red-50' : 'border-slate-200'
+                  errors.name ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               />
-              {errors.courseName && (
+              {errors.name && (
                 <p className="text-sm text-red-600 flex items-center space-x-1">
                   <XCircleIcon className="w-4 h-4" />
-                  <span>{errors.courseName}</span>
+                  <span>{errors.name}</span>
                 </p>
               )}
             </div>
@@ -252,21 +253,21 @@ function AddCourse() {
                 Course Type *
               </label>
               <select
-                name="courseType"
-                value={formData.courseType}
+                name="type"
+                value={formData.type}
                 onChange={handleChange}
                 className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
-                  errors.courseType ? 'border-red-300 bg-red-50' : 'border-slate-200'
+                  errors.type ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               >
                 <option value="">Select Type</option>
                 <option value="Certification">Certification</option>
                 <option value="Diploma">Diploma</option>
               </select>
-              {errors.courseType && (
+              {errors.type && (
                 <p className="text-sm text-red-600 flex items-center space-x-1">
                   <XCircleIcon className="w-4 h-4" />
-                  <span>{errors.courseType}</span>
+                  <span>{errors.type}</span>
                 </p>
               )}
             </div>
@@ -277,11 +278,11 @@ function AddCourse() {
                 Course Level *
               </label>
               <select
-                name="courseLevel"
-                value={formData.courseLevel}
+                name="course_level"
+                value={formData.course_level}
                 onChange={handleChange}
                 className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
-                  errors.courseLevel ? 'border-red-300 bg-red-50' : 'border-slate-200'
+                  errors.course_level ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               >
                 <option value="">Select Level</option>
@@ -290,10 +291,10 @@ function AddCourse() {
                 <option value="Advanced">Advanced</option>
                 <option value="Expert">Expert</option>
               </select>
-              {errors.courseLevel && (
+              {errors.course_level && (
                 <p className="text-sm text-red-600 flex items-center space-x-1">
                   <XCircleIcon className="w-4 h-4" />
-                  <span>{errors.courseLevel}</span>
+                  <span>{errors.course_level}</span>
                 </p>
               )}
             </div>
@@ -309,7 +310,7 @@ function AddCourse() {
                   name="duration"
                   value={formData.duration}
                   onChange={handleChange}
-                  placeholder="e.g., 6 months"
+                  placeholder="e.g., 6 weeks"
                   className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                     errors.duration ? 'border-red-300 bg-red-50' : 'border-slate-200'
                   }`}
@@ -349,6 +350,31 @@ function AddCourse() {
                 </p>
               )}
             </div>
+            {/* Discount */}
+            <div className="space-y-2">
+              <label className="block text-sm font-bold text-slate-700">
+                Discount (%)
+              </label>
+              <div className="relative">
+                <input
+                  type="number"
+                  name="discount"
+                  value={formData.discount}
+                  onChange={handleChange}
+                  placeholder="Enter discount percentage"
+                  min="0"
+                  max="100"
+                  className="w-full px-4 py-3 pl-4 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 border-slate-200"
+                />
+              </div>
+              {errors.discount && (
+                <p className="text-sm text-red-600 flex items-center space-x-1">
+                  <XCircleIcon className="w-4 h-4" />
+                  <span>{errors.discount}</span>
+                </p>
+              )}
+            </div>
+
 
             {/* Offer Days Left */}
             <div className="space-y-2">
@@ -357,18 +383,18 @@ function AddCourse() {
               </label>
               <input
                 type="number"
-                name="offerDaysLeft"
-                value={formData.offerDaysLeft}
+                name="days_left"
+                value={formData.days_left}
                 onChange={handleChange}
                 placeholder="Enter number of days"
                 className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
-                  errors.offerDaysLeft ? 'border-red-300 bg-red-50' : 'border-slate-200'
+                  errors.days_left ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               />
-              {errors.offerDaysLeft && (
+              {errors.days_left && (
                 <p className="text-sm text-red-600 flex items-center space-x-1">
                   <XCircleIcon className="w-4 h-4" />
-                  <span>{errors.offerDaysLeft}</span>
+                  <span>{errors.days_left}</span>
                 </p>
               )}
             </div>
@@ -381,23 +407,23 @@ function AddCourse() {
               <div className="relative">
                 <input
                   type="number"
-                  name="courseRating"
-                  value={formData.courseRating}
+                  name="ratings"
+                  value={formData.ratings}
                   onChange={handleChange}
                   placeholder="e.g., 4.5"
                   min="0"
                   max="5"
                   step="0.1"
                   className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
-                    errors.courseRating ? 'border-red-300 bg-red-50' : 'border-slate-200'
+                    errors.ratings ? 'border-red-300 bg-red-50' : 'border-slate-200'
                   }`}
                 />
                 <StarIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
               </div>
-              {errors.courseRating && (
+              {errors.ratings && (
                 <p className="text-sm text-red-600 flex items-center space-x-1">
                   <XCircleIcon className="w-4 h-4" />
-                  <span>{errors.courseRating}</span>
+                  <span>{errors.ratings}</span>
                 </p>
               )}
             </div>
@@ -436,8 +462,6 @@ function AddCourse() {
                 </p>
               </div>
             )}
-
-
             {errors.template_image && (
               <p className="text-sm text-red-600 flex items-center space-x-1">
                 <XCircleIcon className="w-4 h-4" />
@@ -484,7 +508,7 @@ function AddCourse() {
               <span>Clear</span>
             </button>
             <button
-              type="submit"
+              type="submit" disabled={uploading}
               className="flex items-center space-x-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-semibold shadow-lg shadow-blue-200/50 hover:shadow-xl hover:scale-105"
             >
               <CheckCircleIcon className="w-5 h-5" />
