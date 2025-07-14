@@ -25,7 +25,7 @@ const NavBar = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("userId");
-    navigate('/');
+    navigate('/login');
   };
 
   return (
