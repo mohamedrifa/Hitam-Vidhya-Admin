@@ -20,17 +20,19 @@ function AddCourse() {
 
   const [formData, setFormData] = useState({
     category: '',
-    courseName: '',
-    courseType: '',
-    courseLevel: '',
+    name: '',
+    type: '',
+    course_level: '',
     duration: '',
     fees: '',
-    offerDaysLeft: '',
-    courseRating: '',
+    discount: '',
+    days_left: '',
+    ratings: '',
     description: '',
-    learnings: 'Key learning outcomes:\n• Comprehensive understanding of core concepts\n• Hands-on practical experience\n• Industry-relevant skills development\n• Project-based learning approach',
-    requirements: 'Prerequisites:\n• Basic computer knowledge\n• Willingness to learn\n• Commitment to complete the course\n• Access to computer/laptop'
+    template_image: '',
   });
+
+  const [uploading, setUploading] = useState(false);
 
   const [errors, setErrors] = useState({});
 
@@ -40,18 +42,19 @@ function AddCourse() {
       if (course) {
         setFormData({
           category: course.category,
-          courseName: course.courseName,
-          courseType: course.courseType,
-          courseLevel: course.courseLevel,
+          name: course.name,
+          type: course.type,
+          course_level: course.course_level,
           duration: course.duration,
           fees: course.fees,
-          offerDaysLeft: course.offerDaysLeft,
-          courseRating: course.courseRating,
+          discount: course.discount,
+          days_left: course.days_left,
+          ratings: course.ratings,
           description: course.description,
-          learnings: course.learnings,
-          requirements: course.requirements
+          template_image: course.template_image,
         });
       }
+
     }
   }, [isEditing, id, getCourseById]);
 
@@ -69,22 +72,63 @@ function AddCourse() {
     }
   };
 
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setUploading(true);
+
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/imagekit/signature`);
+      const auth = await res.json();
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('fileName', file.name);
+      formData.append('signature', auth.signature);
+      formData.append('expire', auth.expire);
+      formData.append('token', auth.token);
+      formData.append('publicKey', import.meta.env.VITE_IMAGEKIT_PUBLIC_KEY);
+
+      const uploadRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await uploadRes.json();
+
+      if (uploadRes.ok) {
+        setFormData((prev) => ({
+          ...prev,
+          template_image: result.url,
+        }));
+      } else {
+        console.error('ImageKit upload error:', result);
+        alert('❌ Upload failed: ' + result.message);
+      }
+    } catch (err) {
+      console.error('ImageKit upload failed:', err);
+      alert('❌ Upload error occurred.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const validateForm = () => {
     const newErrors = {};
-
     if (!formData.category) newErrors.category = 'Course category is required';
-    if (!formData.courseName) newErrors.courseName = 'Course name is required';
-    if (!formData.courseType) newErrors.courseType = 'Course type is required';
-    if (!formData.courseLevel) newErrors.courseLevel = 'Course level is required';
+    if (!formData.name) newErrors.name = 'Course name is required';
+    if (!formData.type) newErrors.type = 'Course type is required';
+    if (!formData.course_level) newErrors.course_level = 'Course level is required';
     if (!formData.duration) newErrors.duration = 'Duration is required';
     if (!formData.fees) newErrors.fees = 'Fees is required';
-    if (!formData.offerDaysLeft) newErrors.offerDaysLeft = 'Offer days left is required';
-    if (!formData.courseRating) newErrors.courseRating = 'Course rating is required';
+    if (!formData.days_left) newErrors.days_left = 'Offer days left is required';
+    if (!formData.ratings) newErrors.ratings = 'Course rating is required';
     if (!formData.description) newErrors.description = 'Description is required';
-
+    if (!formData.template_image) newErrors.template_image = 'Cover image is required';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -103,16 +147,16 @@ function AddCourse() {
   const handleClear = () => {
     setFormData({
       category: '',
-      courseName: '',
-      courseType: '',
-      courseLevel: '',
+      name: '',
+      type: '',
+      course_level: '',
       duration: '',
       fees: '',
-      offerDaysLeft: '',
-      courseRating: '',
+      discount: '',
+      days_left: '',
+      ratings: '',
       description: '',
-      learnings: 'Key learning outcomes:\n• Comprehensive understanding of core concepts\n• Hands-on practical experience\n• Industry-relevant skills development\n• Project-based learning approach',
-      requirements: 'Prerequisites:\n• Basic computer knowledge\n• Willingness to learn\n• Commitment to complete the course\n• Access to computer/laptop'
+      template_image: '',
     });
     setErrors({});
   };
@@ -358,6 +402,50 @@ function AddCourse() {
               )}
             </div>
           </div>
+          {/* Cover Image Upload */}
+          <div className="space-y-2">
+            <label className="block text-sm font-bold text-slate-700">Cover Image *</label>
+
+            <div>
+              <label
+                htmlFor="coverImageInput"
+                className="inline-block cursor-pointer px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-semibold shadow-md hover:shadow-lg"
+              >
+                Upload Cover Image
+              </label>
+              <input
+                id="coverImageInput"
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+            </div>
+
+            {uploading ? (
+              <p className="text-sm text-blue-600 mt-2">Uploading image...</p>
+            ) : formData.template_image && (
+              <div className="space-y-2">
+                <img
+                  src={formData.template_image}
+                  alt="Cover Preview"
+                  className="w-48 mt-2 rounded-xl border"
+                />
+                <p className="text-sm text-blue-600 break-all">
+                  {formData.template_image}
+                </p>
+              </div>
+            )}
+
+
+            {errors.template_image && (
+              <p className="text-sm text-red-600 flex items-center space-x-1">
+                <XCircleIcon className="w-4 h-4" />
+                <span>{errors.template_image}</span>
+              </p>
+            )}
+          </div>
+
 
           {/* Description */}
           <div className="space-y-2">
@@ -383,34 +471,6 @@ function AddCourse() {
                 <span>{errors.description}</span>
               </p>
             )}
-          </div>
-
-          {/* Learnings */}
-          <div className="space-y-2">
-            <label className="block text-sm font-bold text-slate-700">
-              Learnings
-            </label>
-            <textarea
-              name="learnings"
-              value={formData.learnings}
-              onChange={handleChange}
-              rows={6}
-              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 resize-none"
-            />
-          </div>
-
-          {/* Requirements */}
-          <div className="space-y-2">
-            <label className="block text-sm font-bold text-slate-700">
-              Requirements
-            </label>
-            <textarea
-              name="requirements"
-              value={formData.requirements}
-              onChange={handleChange}
-              rows={6}
-              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 resize-none"
-            />
           </div>
 
           {/* Action Buttons */}
