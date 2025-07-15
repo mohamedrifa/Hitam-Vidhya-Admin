@@ -15,12 +15,12 @@ import api from '../../../services/api'
 
 function ManageCourses() {
   const navigate = useNavigate();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [searchTerm] = useState('');
+  const [categoryFilter] = useState('all');
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
+  const [setHasMore] = useState(true);
 
 
   const handleDelete = async (id) => {
