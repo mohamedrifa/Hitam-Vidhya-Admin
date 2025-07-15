@@ -55,7 +55,7 @@ function ManageCourses() {
           course.name,
           course.fees,
           course.type,
-          course.discount || '', // Optional field
+          course.discount || '0', 
           course.course_level,
           course.category,
           course.duration,

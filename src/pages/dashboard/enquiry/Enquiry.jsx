@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { 
-  FunnelIcon, 
+import React, { useState, useEffect } from 'react';
+import {
+  FunnelIcon,
   ArrowDownTrayIcon,
   MagnifyingGlassIcon,
   CalendarIcon,
@@ -8,48 +8,133 @@ import {
   ChartBarIcon,
   AdjustmentsHorizontalIcon
 } from '@heroicons/react/24/outline';
-import { useData } from '../../../context/DataContext';
+import api from '../../../services/api.js';
 
 function Enquiry() {
-  const { enquiries, updateEnquiryStatus } = useData();
+  const [enquiries, setEnquiries] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 30;
 
-  const handleStatusChange = (id, newStatus) => {
-    updateEnquiryStatus(id, newStatus);
+  // Fetch enquiries
+  const fetchEnquiries = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get('/enquiries');
+      const data = response.data.docs;
+      setEnquiries(data);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error fetching enquiries:', error);
+      setLoading(false);
+    }
   };
 
+  useEffect(() => {
+    fetchEnquiries();
+  }, []);
+
+  // Set default date range
+  useEffect(() => {
+    const today = new Date();
+    const oneMonthAgo = new Date();
+    oneMonthAgo.setMonth(today.getMonth() - 1);
+    setDateTo(today.toISOString().split('T')[0]);
+    setDateFrom(oneMonthAgo.toISOString().split('T')[0]);
+  }, []);
+
+  // Update status
+  const handleStatusChange = async (_id, newStatus) => {
+    try {
+      await api.put(`/enquiries/${_id}`, { status: newStatus });
+      fetchEnquiries();
+    } catch (error) {
+      console.error('Error updating enquiry status:', error);
+      alert('Failed to update status. Please try again.');
+    }
+  };
+
+  // Status badge color
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Interested':
+      case 'interested':
         return 'bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-800 border-emerald-200';
-      case 'Not Interested':
+      case 'not_interested':
         return 'bg-gradient-to-r from-red-100 to-rose-100 text-red-800 border-red-200';
+      case 'enrolled':
+        return 'bg-gradient-to-r from-yellow-100 to-amber-100 text-yellow-800 border-yellow-200';
       default:
         return 'bg-gradient-to-r from-slate-100 to-gray-100 text-slate-800 border-slate-200';
     }
   };
 
-  const filteredEnquiries = enquiries.filter(enquiry => {
-    const matchesSearch = enquiry.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         enquiry.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         enquiry.courseName.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || enquiry.status === statusFilter;
-    const matchesDateFrom = !dateFrom || enquiry.contactDate >= dateFrom;
-    const matchesDateTo = !dateTo || enquiry.contactDate <= dateTo;
-    
-    return matchesSearch && matchesStatus && matchesDateFrom && matchesDateTo;
-  }).sort((a, b) => new Date(b.contactDate) - new Date(a.contactDate));
+  // Sort and filter
+  const statusPriority = {
+    enquired: 1,
+    interested: 2,
+    enrolled: 3,
+    not_interested: 4,
+  };
 
+  const sortedAndFiltered = enquiries
+    .filter((enquiry) => {
+      const matchesSearch =
+        enquiry.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        enquiry.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        enquiry.courseName?.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesStatus = statusFilter === 'all' || enquiry.status === statusFilter;
+
+      const createdAt = enquiry.createdAt?.split('T')[0];
+      const matchesDateFrom = !dateFrom || createdAt >= dateFrom;
+      const matchesDateTo = !dateTo || createdAt <= dateTo;
+
+      return matchesSearch && matchesStatus && matchesDateFrom && matchesDateTo;
+    })
+    .sort(
+      (a, b) =>
+        statusPriority[a.status] - statusPriority[b.status] ||
+        new Date(b.date) - new Date(a.date)
+    );
+
+
+  // Pagination logic
+  const totalPages = Math.ceil(sortedAndFiltered.length / itemsPerPage);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(1);
+    }
+  }, [totalPages]);
+
+  const paginatedEnquiries = sortedAndFiltered.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  // Scroll to top on page change
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
+
+  // Export CSV
   const exportToExcel = () => {
-    const headers = ['Name', 'Email', 'Phone', 'Course Category', 'Course Name', 'Contact Date', 'Status'];
+    const headers = ['Name', 'Email', 'Phone', 'Course Name', 'Contact Date', 'Status'];
     const csvContent = [
       headers.join(','),
-      ...filteredEnquiries.map(enquiry => 
-        [enquiry.name, enquiry.email, enquiry.phone, enquiry.courseCategory, 
-         enquiry.courseName, enquiry.contactDate, enquiry.status].join(',')
+      ...sortedAndFiltered.map((enquiry) =>
+        [
+          enquiry.name,
+          enquiry.email,
+          enquiry.mobile,
+          enquiry.courseName,
+          enquiry.date,
+          enquiry.status
+        ].join(',')
       )
     ].join('\n');
 
@@ -62,6 +147,13 @@ function Enquiry() {
     window.URL.revokeObjectURL(url);
   };
 
+  if (loading) {
+    return <h1>Loading...</h1>;
+  }
+
+  const filteredEnquiries = sortedAndFiltered;
+
+  // START UI
   return (
     <div className="p-6 space-y-8">
       {/* Header */}
@@ -114,9 +206,12 @@ function Enquiry() {
               className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium appearance-none cursor-pointer transition-all duration-200"
             >
               <option value="all">All Status</option>
-              <option value="Not Enquiry">Not Enquiry</option>
-              <option value="Interested">Interested</option>
-              <option value="Not Interested">Not Interested</option>
+              <option value="enquired">Enquired</option>
+              <option value="interested">Interested</option>
+              <option value="not_interested">Not Interested</option>
+              <option value="enrolled">Enrolled</option>
+
+
             </select>
             <FunnelIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
           </div>
@@ -172,9 +267,6 @@ function Enquiry() {
                   Phone
                 </th>
                 <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
-                  Category
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
                   Course
                 </th>
                 <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
@@ -186,8 +278,8 @@ function Enquiry() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-slate-100">
-              {filteredEnquiries.map((enquiry) => (
-                <tr key={enquiry.id} className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-indigo-50/50 transition-all duration-200">
+              {paginatedEnquiries.map((enquiry) => (
+                <tr key={enquiry._id} className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-indigo-50/50 transition-all duration-200">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
                       <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
@@ -202,38 +294,81 @@ function Enquiry() {
                     {enquiry.email}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">
-                    {enquiry.phone}
+                    {enquiry.mobile}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
-                      enquiry.courseCategory === 'IT' 
-                        ? 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border-blue-200' 
-                        : 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 border-purple-200'
-                    }`}>
-                      {enquiry.courseCategory}
-                    </span>
-                  </td>
+                  
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">
                     {enquiry.courseName}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">
-                    {new Date(enquiry.contactDate).toLocaleDateString()}
+                    {new Date(enquiry.date).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <select
                       value={enquiry.status}
-                      onChange={(e) => handleStatusChange(enquiry.id, e.target.value)}
+                      onChange={(e) => handleStatusChange(enquiry._id, e.target.value)}
                       className={`px-3 py-2 text-xs font-bold rounded-xl border-2 focus:ring-2 focus:ring-blue-500 cursor-pointer transition-all duration-200 ${getStatusColor(enquiry.status)}`}
                     >
-                      <option value="Not Enquiry">Not Enquiry</option>
-                      <option value="Interested">Interested</option>
-                      <option value="Not Interested">Not Interested</option>
+                      <option value="enquired">Enquired</option>
+                      <option value="interested">Interested</option>
+                      <option value="not_interested">Not Interested</option>
+                      <option value="enrolled">Enrolled</option>
+
                     </select>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="flex flex-wrap justify-center items-center space-x-2 mt-6 px-4 pb-6">
+              {/* Prev Button */}
+              <button
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                className={`px-3 py-2 rounded-lg text-sm font-medium ${
+                  currentPage === 1
+                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Prev
+              </button>
+
+              {/* Page Numbers */}
+              {[...Array(totalPages)].map((_, index) => {
+                const page = index + 1;
+                return (
+                  <button
+                    key={index}
+                    onClick={() => setCurrentPage(page)}
+                    className={`px-4 py-2 rounded-lg text-sm font-semibold ${
+                      currentPage === page
+                        ? 'bg-blue-600 text-white shadow-md'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    {page}
+                  </button>
+                );
+              })}
+
+              {/* Next Button */}
+              <button
+                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                disabled={currentPage === totalPages}
+                className={`px-3 py-2 rounded-lg text-sm font-medium ${
+                  currentPage === totalPages
+                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Next
+              </button>
+            </div>
+          )}
+
         </div>
 
         {filteredEnquiries.length === 0 && (
