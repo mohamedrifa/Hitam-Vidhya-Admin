@@ -26,29 +26,65 @@ function ManageCourses() {
   };
 
   const filteredCourses = courses.filter(course => {
-    const matchesSearch = course.courseName.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = course.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === 'all' || course.category === categoryFilter;
     return matchesSearch && matchesCategory;
   }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   const exportToExcel = () => {
-    const headers = ['Category', 'Course Name', 'Course Type', 'Duration', 'Price', 'Created Date'];
+    const headers = [
+      'Name',
+      'Fees',
+      'Type',
+      'Discount',
+      'Course Level',
+      'Category',
+      'Duration',
+      'Days Left',
+      'Ratings',
+      'Description',
+      'Template Image',
+      'Created At'
+    ];
+
     const csvContent = [
       headers.join(','),
-      ...filteredCourses.map(course => 
-        [course.category, course.courseName, course.courseType, 
-         course.duration, `₹${course.fees}`, course.createdAt].join(',')
+
+      ...courses.map(course =>
+        [
+          course.name,
+          course.fees,
+          course.type,
+          course.discount || '', // Optional field
+          course.course_level,
+          course.category,
+          course.duration,
+          course.days_left,
+          course.ratings,
+          `"${course.description?.replace(/\n/g, ' ').replace(/"/g, '""') || ''}"`,
+          course.template_image,
+          new Date(course.createdAt).toLocaleString()
+        ].join(',')
       )
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
+
+    // Format filename with date: dd-mm-yyyy
+    const today = new Date();
+    const dd = String(today.getDate()).padStart(2, '0');
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const yyyy = today.getFullYear();
+    const formattedDate = `${dd}-${mm}-${yyyy}`;
+
     a.href = url;
-    a.download = 'courses.csv';
+    a.download = `CoursesData[${formattedDate}].csv`;
     a.click();
     window.URL.revokeObjectURL(url);
   };
+
 
   return (
     <div className="p-6 space-y-8">
@@ -166,17 +202,17 @@ function ManageCourses() {
                         <SparklesIcon className="w-5 h-5 text-white" />
                       </div>
                       <div className="ml-3">
-                        <div className="text-sm font-bold text-slate-900">{course.courseName}</div>
+                        <div className="text-sm font-bold text-slate-900">{course.name}</div>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
-                      course.courseType === 'Certification' 
+                      course.type === 'Certification' 
                         ? 'bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-800 border-emerald-200' 
                         : 'bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 border-amber-200'
                     }`}>
-                      {course.courseType}
+                      {course.type}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">

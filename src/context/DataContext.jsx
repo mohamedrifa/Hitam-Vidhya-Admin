@@ -11,7 +11,6 @@ export const useData = () => {
 };
 
 export const DataProvider = ({ children }) => {
-  // Enquiries State
   const [enquiries, setEnquiries] = useState([
     {
       id: 1,
@@ -63,7 +62,6 @@ export const DataProvider = ({ children }) => {
       contactDate: '2024-12-11',
       status: 'Not Enquiry'
     },
-    // Previous month data
     {
       id: 6,
       name: 'Alice Cooper',
@@ -96,84 +94,79 @@ export const DataProvider = ({ children }) => {
     }
   ]);
 
-  // Courses State
-  const [courses, setCourses] = useState([
+ const [courses, setCourses] = useState([
     {
       id: 1,
       category: 'IT',
-      courseName: 'Full Stack Web Development',
-      courseType: 'Certification',
-      courseLevel: 'Intermediate',
+      name: 'Full Stack Web Development',
+      type: 'Certification',
+      course_level: 'Intermediate',
       duration: '6 months',
       fees: '45000',
-      offerDaysLeft: '15',
-      courseRating: '4.5',
+      days_left: '15',
+      ratings: '4.5',
       description: 'Comprehensive full-stack web development course covering modern technologies and frameworks.',
-      learnings: 'Key learning outcomes:\n• HTML, CSS, JavaScript fundamentals\n• React.js and Node.js development\n• Database design and management\n• API development and integration\n• Deployment and hosting',
-      requirements: 'Prerequisites:\n• Basic programming knowledge\n• Understanding of web technologies\n• Computer with internet connection\n• Commitment to 20+ hours per week',
+      template_image: '',
       createdAt: '2024-01-15'
     },
     {
       id: 2,
       category: 'IT',
-      courseName: 'Data Science & Analytics',
-      courseType: 'Diploma',
-      courseLevel: 'Advanced',
+      name: 'Data Science & Analytics',
+      type: 'Diploma',
+      course_level: 'Advanced',
       duration: '12 months',
       fees: '75000',
-      offerDaysLeft: '20',
-      courseRating: '4.7',
+      days_left: '20',
+      ratings: '4.7',
       description: 'Advanced data science course with hands-on experience in machine learning and analytics.',
-      learnings: 'Key learning outcomes:\n• Python programming for data science\n• Machine learning algorithms\n• Data visualization techniques\n• Statistical analysis\n• Big data technologies',
-      requirements: 'Prerequisites:\n• Basic mathematics knowledge\n• Programming experience preferred\n• Computer with internet connection\n• Commitment to 25+ hours per week',
+      template_image: '',
       createdAt: '2024-01-14'
     },
     {
       id: 3,
       category: 'Non-IT',
-      courseName: 'Digital Marketing',
-      courseType: 'Certification',
-      courseLevel: 'Beginner',
+      name: 'Digital Marketing',
+      type: 'Certification',
+      course_level: 'Beginner',
       duration: '4 months',
       fees: '25000',
-      offerDaysLeft: '10',
-      courseRating: '4.3',
+      days_left: '10',
+      ratings: '4.3',
       description: 'Complete digital marketing course covering all aspects of online marketing.',
-      learnings: 'Key learning outcomes:\n• SEO and SEM strategies\n• Social media marketing\n• Content marketing\n• Email marketing\n• Analytics and reporting',
-      requirements: 'Prerequisites:\n• Basic computer knowledge\n• Understanding of internet\n• Creative mindset\n• Commitment to 15+ hours per week',
+      template_image: '',
       createdAt: '2024-01-13'
     },
     {
       id: 4,
       category: 'IT',
-      courseName: 'Mobile App Development',
-      courseType: 'Certification',
-      courseLevel: 'Intermediate',
+      name: 'Mobile App Development',
+      type: 'Certification',
+      course_level: 'Intermediate',
       duration: '8 months',
       fees: '55000',
-      offerDaysLeft: '25',
-      courseRating: '4.6',
+      days_left: '25',
+      ratings: '4.6',
       description: 'Learn to build mobile applications for iOS and Android platforms.',
-      learnings: 'Key learning outcomes:\n• React Native development\n• iOS and Android fundamentals\n• API integration\n• App store deployment\n• Performance optimization',
-      requirements: 'Prerequisites:\n• JavaScript knowledge\n• Basic programming experience\n• Computer with internet connection\n• Commitment to 20+ hours per week',
+      template_image: '',
       createdAt: '2024-01-12'
     },
     {
       id: 5,
       category: 'Non-IT',
-      courseName: 'Graphic Design',
-      courseType: 'Diploma',
-      courseLevel: 'Beginner',
+      name: 'Graphic Design',
+      type: 'Diploma',
+      course_level: 'Beginner',
       duration: '10 months',
       fees: '35000',
-      offerDaysLeft: '30',
-      courseRating: '4.4',
+      days_left: '30',
+      ratings: '4.4',
       description: 'Creative graphic design course with industry-standard tools and techniques.',
-      learnings: 'Key learning outcomes:\n• Adobe Creative Suite mastery\n• Design principles and theory\n• Brand identity design\n• Print and digital design\n• Portfolio development',
-      requirements: 'Prerequisites:\n• Creative mindset\n• Basic computer knowledge\n• Design software access\n• Commitment to 18+ hours per week',
+      template_image: '',
       createdAt: '2024-01-11'
     }
   ]);
+
 
   // Dashboard Statistics
   const getDashboardStats = () => {
