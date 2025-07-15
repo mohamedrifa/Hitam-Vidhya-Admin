@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   PlusIcon,
   PencilIcon,
@@ -11,19 +11,27 @@ import {
   FunnelIcon,
   SparklesIcon
 } from '@heroicons/react/24/outline';
-import { useData } from '../../../context/DataContext';
+import api from '../../../services/api'
 
 function ManageCourses() {
-  const { courses, deleteCourse } = useData();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleDelete = (id) => {
-    if (window.confirm('Are you sure you want to delete this course?')) {
-      deleteCourse(id);
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this course?')) return;
+
+    try {
+      await api.delete(`/courses/${id}`);
+      setCourses(prev => prev.filter(course => course._id !== id)); // update list after deletion
+    } catch (err) {
+      console.error('Delete error:', err);
+      alert('❌ Failed to delete course');
     }
   };
+
 
   const filteredCourses = courses.filter(course => {
     const matchesSearch = course.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -84,6 +92,29 @@ function ManageCourses() {
     a.click();
     window.URL.revokeObjectURL(url);
   };
+
+
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const res = await api.get('/courses');
+        setCourses(Array.isArray(res.data) ? res.data : res.data.data);
+      } catch (err) {
+        console.error('Error fetching courses:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCourses();
+  }, []);
+
+
+  if (loading) {
+    return <div className="text-center py-12 text-slate-500 font-medium">Loading courses...</div>;
+  }
+
 
 
   return (
@@ -186,7 +217,7 @@ function ManageCourses() {
             </thead>
             <tbody className="bg-white divide-y divide-slate-100">
               {filteredCourses.map((course) => (
-                <tr key={course.id} className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-indigo-50/50 transition-all duration-200">
+                <tr key={course._id} className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-indigo-50/50 transition-all duration-200">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
                       course.category === 'IT' 
@@ -224,13 +255,13 @@ function ManageCourses() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
                     <div className="flex space-x-3">
                       <button
-                        onClick={() => navigate(`/app/edit-course/${course.id}`)}
+                        onClick={() => navigate(`/app/edit-course/${course._id}`)}
                         className="group p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700 transition-all duration-200 hover:scale-110"
                       >
                         <PencilIcon className="w-4 h-4 group-hover:rotate-12 transition-transform duration-200" />
                       </button>
                       <button
-                        onClick={() => handleDelete(course.id)}
+                        onClick={() => handleDelete(course._id)}
                         className="group p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 transition-all duration-200 hover:scale-110"
                       >
                         <TrashIcon className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />

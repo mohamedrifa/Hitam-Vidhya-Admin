@@ -18,7 +18,7 @@ function Enquiry() {
   const [dateTo, setDateTo] = useState('');
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 30;
+  const itemsPerPage = 10;
 
   // Fetch enquiries
   const fetchEnquiries = async () => {
@@ -80,29 +80,27 @@ function Enquiry() {
     not_interested: 4,
   };
 
-  const sortedAndFiltered = enquiries
-    .filter((enquiry) => {
-      const matchesSearch =
-        enquiry.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        enquiry.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        enquiry.courseName?.toLowerCase().includes(searchTerm.toLowerCase());
+const sortedAndFiltered = enquiries
+  .filter((enquiry) => {
+    const matchesSearch =
+      enquiry.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      enquiry.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      enquiry.courseName?.toLowerCase().includes(searchTerm.toLowerCase());
 
-      const matchesStatus = statusFilter === 'all' || enquiry.status === statusFilter;
+    const matchesStatus = statusFilter === 'all' || enquiry.status === statusFilter;
 
-      const createdAt = enquiry.createdAt?.split('T')[0];
-      const matchesDateFrom = !dateFrom || createdAt >= dateFrom;
-      const matchesDateTo = !dateTo || createdAt <= dateTo;
+    const createdAtDate = enquiry.createdAt?.split('T')[0];
+    const matchesDateFrom = !dateFrom || createdAtDate >= dateFrom;
+    const matchesDateTo = !dateTo || createdAtDate <= dateTo;
 
-      return matchesSearch && matchesStatus && matchesDateFrom && matchesDateTo;
-    })
-    .sort(
-      (a, b) =>
-        statusPriority[a.status] - statusPriority[b.status] ||
-        new Date(b.date) - new Date(a.date)
-    );
+    return matchesSearch && matchesStatus && matchesDateFrom && matchesDateTo;
+  })
+  .sort(
+    (a, b) =>
+      statusPriority[a.status] - statusPriority[b.status] ||
+      new Date(b.createdAt) - new Date(a.createdAt)
+  );
 
-
-  // Pagination logic
   const totalPages = Math.ceil(sortedAndFiltered.length / itemsPerPage);
 
   useEffect(() => {
