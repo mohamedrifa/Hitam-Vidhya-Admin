@@ -10,12 +10,11 @@ import {
   CheckCircleIcon,
   XCircleIcon
 } from '@heroicons/react/24/outline';
-import { useData } from '../../../context/DataContext';
+import api from '../../../services/api'
 
 function AddCourse() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { addCourse, updateCourse, getCourseById } = useData();
   const isEditing = Boolean(id);
 
   const [formData, setFormData] = useState({
@@ -32,31 +31,11 @@ function AddCourse() {
     template_image: '',
   });
 
+
+
   const [uploading, setUploading] = useState(false);
 
   const [errors, setErrors] = useState({});
-
-  useEffect(() => {
-    if (isEditing && id) {
-      const course = getCourseById(id);
-      if (course) {
-        setFormData({
-          category: course.category,
-          name: course.name,
-          type: course.type,
-          course_level: course.course_level,
-          duration: course.duration,
-          fees: course.fees,
-          discount: course.discount,
-          days_left: course.days_left,
-          ratings: course.ratings,
-          description: course.description,
-          template_image: course.template_image,
-        });
-      }
-
-    }
-  }, [isEditing, id, getCourseById]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -131,19 +110,28 @@ function AddCourse() {
   };
 
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (validateForm()) {
-      if (isEditing) {
-        updateCourse(id, formData);
-        alert('Course updated successfully!');
-      } else {
-        addCourse(formData);
-        alert('Course added successfully!');
+    if(!validateForm()) return;
+    
+    try{
+      if(isEditing){
+        await api.put(`/courses/${id}`,formData);
+        alert('course updated');
+      }else{
+        await saveToDB(formData);
+        alert('course added ');
       }
       navigate('/app/dashboard');
     }
+    catch(err){
+      console.log('courses update or added error',err) 
+    }
   };
+    const saveToDB = async (data) =>{
+    await api.post(`/courses`,data)
+  }
+
 
   const handleClear = () => {
     setFormData({
@@ -161,6 +149,7 @@ function AddCourse() {
     });
     setErrors({});
   };
+  
   
   return (
     <div className="p-6 space-y-8">
