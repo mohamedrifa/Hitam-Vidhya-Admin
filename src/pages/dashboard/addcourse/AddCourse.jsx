@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { 
+import {
   ArrowLeftIcon,
   AcademicCapIcon,
-  ClockIcon,
-  CurrencyRupeeIcon,
-  StarIcon,
-  DocumentTextIcon,
   CheckCircleIcon,
-  XCircleIcon
+  XCircleIcon,
+  CurrencyRupeeIcon,
+  DocumentTextIcon
 } from '@heroicons/react/24/outline';
-import api from '../../../services/api'
+import api from '../../../services/api';
+import { ClockIcon, StarIcon } from 'lucide-react';
 
 function AddCourse() {
   const navigate = useNavigate();
@@ -31,11 +30,40 @@ function AddCourse() {
     template_image: '',
   });
 
-
-
+  const [loading, setLoading] = useState(isEditing); // only load when editing
   const [uploading, setUploading] = useState(false);
-
   const [errors, setErrors] = useState({});
+
+  // Fetch existing course data for edit mode
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      try {
+        const res = await api.get(`/courses/${id}`);
+        const course = res.data;
+        setFormData({
+  category: course.category || '',
+  name: course.name || '',
+  type: course.type || '',
+  course_level: course.course_level || '',
+  duration: course.duration || '',
+  fees: course.fees || '',
+  discount: course.discount || '',
+  days_left: course.days_left || '',
+  ratings: course.ratings || '',
+  description: course.description || '',
+  template_image: course.template_image || '',
+});
+
+      } catch (err) {
+        console.error('Fetch error:', err);
+        alert('❌ Failed to load course data.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (isEditing) fetchInitialData();
+  }, [id, isEditing]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -44,49 +72,45 @@ function AddCourse() {
       [name]: value
     }));
     if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }));
+      setErrors(prev => ({ ...prev, [name]: '' }));
     }
   };
 
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-
     setUploading(true);
 
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/imagekit/signature`);
-      const auth = await res.json();
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('fileName', file.name);
-      formData.append('signature', auth.signature);
-      formData.append('expire', auth.expire);
-      formData.append('token', auth.token);
-      formData.append('publicKey', import.meta.env.VITE_IMAGEKIT_PUBLIC_KEY);
+      const res =await  api.get("/imagekit/signature");
+      const auth = await res.data;
+
+      const form = new FormData();
+      form.append('file', file);
+      form.append('fileName', file.name);
+      form.append('signature', auth.signature);
+      form.append('expire', auth.expire);
+      form.append('token', auth.token);
+      form.append('publicKey', import.meta.env.VITE_IMAGEKIT_PUBLIC_KEY);
 
       const uploadRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
         method: 'POST',
-        body: formData,
+        body: form,
       });
 
+      console.log(uploadRes)
       const result = await uploadRes.json();
-
       if (uploadRes.ok) {
-        setFormData((prev) => ({
+        setFormData(prev => ({
           ...prev,
           template_image: result.url,
         }));
       } else {
-        console.error('ImageKit upload error:', result);
-        alert('❌ Upload failed: ' + result.message);
+        console.log('❌ Upload failed: ' + result.message);
       }
     } catch (err) {
-      console.error('ImageKit upload failed:', err);
-      alert('❌ Upload error occurred.');
+      console.error('Image upload error:', err);
+     
     } finally {
       setUploading(false);
     }
@@ -94,44 +118,40 @@ function AddCourse() {
 
   const validateForm = () => {
     const newErrors = {};
-    if (!formData.category) newErrors.category = 'Course category is required';
-    if (!formData.name) newErrors.name = 'Course name is required';
-    if (!formData.type) newErrors.type = 'Course type is required';
-    if (!formData.course_level) newErrors.course_level = 'Course level is required';
-    if (!formData.duration) newErrors.duration = 'Duration is required';
-    if (!formData.fees) newErrors.fees = 'Fees is required';
-    if (formData.days_left <= 0) {newErrors.days_left = 'Offer days must be more than 0';}
-    if (formData.discount < 0 || formData.discount > 100) {newErrors.discount = 'Discount must be between 0% and 100%';}
-    if (formData.ratings < 0 || formData.ratings > 5) {newErrors.ratings = 'Rating must be between 0 and 5';}
-    if (!formData.description) newErrors.description = 'Description is required';
-    if (!formData.template_image) newErrors.template_image = 'Cover image is required';
+    if (!formData.category) newErrors.category = 'Category required';
+    if (!formData.name) newErrors.name = 'Name required';
+    if (!formData.type) newErrors.type = 'Type required';
+    if (!formData.course_level) newErrors.course_level = 'Level required';
+    if (!formData.duration) newErrors.duration = 'Duration required';
+    if (!formData.fees) newErrors.fees = 'Fees required';
+    if (formData.days_left <= 0) newErrors.days_left = 'Must be > 0';
+    if (formData.discount < 0 || formData.discount > 100) newErrors.discount = '0-100% only';
+    if (formData.ratings < 0 || formData.ratings > 5) newErrors.ratings = '0-5 only';
+    if (!formData.description) newErrors.description = 'Description required';
+    if (!formData.template_image) newErrors.template_image = 'Image required';
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if(!validateForm()) return;
-    
-    try{
-      if(isEditing){
-        await api.put(`/courses/${id}`,formData);
-        alert('course updated');
-      }else{
-        await saveToDB(formData);
-        alert('course added ');
+    if (!validateForm()) return;
+
+    try {
+      if (isEditing) {
+        await api.put(`/courses/${id}`, formData);
+        alert('✅ Course updated');
+      } else {
+        await api.post('/courses', formData);
+        alert('✅ Course added');
       }
       navigate('/app/dashboard');
-    }
-    catch(err){
-      console.log('courses update or added error',err) 
+    } catch (err) {
+      console.error('Submit error:', err);
+      alert('❌ Failed to save course.');
     }
   };
-    const saveToDB = async (data) =>{
-    await api.post(`/courses`,data)
-  }
-
 
   const handleClear = () => {
     setFormData({
@@ -149,6 +169,17 @@ function AddCourse() {
     });
     setErrors({});
   };
+
+  // Show loading state for edit mode
+  if (loading) {
+    return (
+      <div className="p-6 text-center">
+        <div className="animate-pulse text-slate-500 text-xl">Loading course details...</div>
+      </div>
+    );
+  }
+
+
   
   
   return (
@@ -201,7 +232,7 @@ function AddCourse() {
                 >
                   <option value="">Select Category</option>
                   <option value="IT">IT</option>
-                  <option value="Non-IT">Non-IT</option>
+                  <option value="NON IT">Non-IT</option>
                 </select>
                 <AcademicCapIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
               </div>

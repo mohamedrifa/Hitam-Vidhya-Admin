@@ -39,59 +39,7 @@ function ManageCourses() {
     return matchesSearch && matchesCategory;
   }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-  const exportToExcel = () => {
-    const headers = [
-      'Name',
-      'Fees',
-      'Type',
-      'Discount',
-      'Course Level',
-      'Category',
-      'Duration',
-      'Days Left',
-      'Ratings',
-      'Description',
-      'Template Image',
-      'Created At'
-    ];
 
-    const csvContent = [
-      headers.join(','),
-
-      ...courses.map(course =>
-        [
-          course.name,
-          course.fees,
-          course.type,
-          course.discount || '0', 
-          course.course_level,
-          course.category,
-          course.duration,
-          course.days_left,
-          course.ratings,
-          `"${course.description?.replace(/\n/g, ' ').replace(/"/g, '""') || ''}"`,
-          course.template_image,
-          new Date(course.createdAt).toLocaleString()
-        ].join(',')
-      )
-    ].join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-
-    // Format filename with date: dd-mm-yyyy
-    const today = new Date();
-    const dd = String(today.getDate()).padStart(2, '0');
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const yyyy = today.getFullYear();
-    const formattedDate = `${dd}-${mm}-${yyyy}`;
-
-    a.href = url;
-    a.download = `CoursesData[${formattedDate}].csv`;
-    a.click();
-    window.URL.revokeObjectURL(url);
-  };
 
 
 
@@ -173,19 +121,12 @@ function ManageCourses() {
             >
               <option value="all">All Categories</option>
               <option value="IT">IT</option>
-              <option value="Non-IT">Non-IT</option>
+              <option value="NON IT">Non-IT</option>
             </select>
             <AcademicCapIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
           </div>
 
-          {/* Export Button */}
-          <button
-            onClick={exportToExcel}
-            className="flex items-center justify-center space-x-2 px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-2xl hover:from-emerald-600 hover:to-teal-600 transition-all duration-200 font-semibold shadow-lg shadow-emerald-200/50 hover:shadow-xl hover:scale-105"
-          >
-            <ArrowDownTrayIcon className="w-5 h-5" />
-            <span>Export Excel</span>
-          </button>
+         
         </div>
       </div>
 
@@ -252,22 +193,28 @@ function ManageCourses() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
                     ₹{course.fees}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
-                    <div className="flex space-x-3">
-                      <button
-                        onClick={() => navigate(`/app/edit-course/${course._id}`)}
-                        className="group p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700 transition-all duration-200 hover:scale-110"
-                      >
-                        <PencilIcon className="w-4 h-4 group-hover:rotate-12 transition-transform duration-200" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(course._id)}
-                        className="group p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 transition-all duration-200 hover:scale-110"
-                      >
-                        <TrashIcon className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
-                      </button>
-                    </div>
-                  </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+  <div className="flex space-x-3">
+    {/* Edit Button */}
+    <button
+      onClick={() => navigate(`/app/edit-course/${course._id}`)}
+      className="group p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700 transition-all duration-200 hover:scale-110"
+      title="Edit Course"
+    >
+      <PencilIcon className="w-5 h-5 group-hover:rotate-12 transition-transform duration-200" />
+    </button>
+
+    {/* Delete Button */}
+    <button
+      onClick={() => handleDelete(course._id)}
+      className="group p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 transition-all duration-200 hover:scale-110"
+      title="Delete Course"
+    >
+      <TrashIcon className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
+    </button>
+  </div>
+</td>
+
                 </tr>
               ))}
             </tbody>
