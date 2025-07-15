@@ -14,6 +14,7 @@ import AddCourse from './pages/dashboard/addcourse/AddCourse';
 import Layout from './Layout/Layout';
 import ProfilePage from './pages/dashboard/profilepage/ProfilePage';
 import Dashboard from './pages/dashboard/Dashboard'
+import EnrolForm from './components/EnrolForm'
 
 function App() {
   return (
@@ -25,7 +26,9 @@ function App() {
         <Route path="/verify-otp" element={<VerifyOTP />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        
       </Route>
+      <Route path="/enrol" element={<EnrolForm />} />
 
       {/* Protected routes with Layout */}
       <Route element={<Layout />}>

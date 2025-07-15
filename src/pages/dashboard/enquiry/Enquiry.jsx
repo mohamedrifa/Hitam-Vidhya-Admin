@@ -9,6 +9,7 @@ import {
 } from '@heroicons/react/24/outline';
 import api from '../../../services/api.js';
 
+
 function Enquiry() {
   const [enquiries, setEnquiries] = useState([]);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -17,6 +18,8 @@ function Enquiry() {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const[course,setCourse]=useState(null)
+
   const itemsPerPage = 30;
 
   // Set default date range (last 30 days)
@@ -28,7 +31,7 @@ function Enquiry() {
     setDateFrom(past.toISOString().split('T')[0]);
   }, []);
 
-  // Fetch Enquiries
+
   const fetchEnquiries = async () => {
     try {
       setLoading(true);
@@ -41,8 +44,6 @@ function Enquiry() {
           limit: itemsPerPage,
         }
       });
-
-      console.log(res.data)
 
       setEnquiries(res.data.docs || []);
       setTotalPages(res.data.totalPages || 1);
@@ -111,6 +112,13 @@ function Enquiry() {
     }
   };
 
+  const generateFormLink = async (id,courseName,fees) => {
+
+    const url = `${window.location.origin}/enrol?id=${id}&courseName=${courseName}&fees=${fees}`;
+    navigator.clipboard.writeText(url);
+    alert('Form link copied to clipboard!\n\n' + url);
+  };
+
   const getStatusColor = (status) => {
     switch (status) {
       case 'interested': return 'bg-green-100 text-green-800 border-green-200';
@@ -122,15 +130,15 @@ function Enquiry() {
 
   const SkeletonRow = () => (
     <tr className="animate-pulse bg-slate-50">
-      <td className="p-3"><div className="h-4 bg-slate-200 rounded w-24"></div></td>
-      <td className="p-3"><div className="h-4 bg-slate-200 rounded w-32"></div></td>
-      <td className="p-3"><div className="h-4 bg-slate-200 rounded w-20"></div></td>
-      <td className="p-3"><div className="h-4 bg-slate-200 rounded w-28"></div></td>
-      <td className="p-3"><div className="h-4 bg-slate-200 rounded w-16"></div></td>
-      <td className="p-3"><div className="h-4 bg-slate-200 rounded w-20"></div></td>
-      <td className="p-3"><div className="h-4 bg-slate-200 rounded w-10"></div></td>
+      {Array(7).fill().map((_, i) => (
+        <td key={i} className="p-3"><div className="h-4 bg-slate-200 rounded w-full"></div></td>
+      ))}
     </tr>
   );
+
+
+
+
 
   return (
     <div className="p-6 space-y-10">
@@ -160,40 +168,31 @@ function Enquiry() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          <div className="relative">
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-4 py-2 border rounded-lg bg-white shadow-sm"
-            >
-              <option value="all">All Status</option>
-              <option value="enquired">Enquired</option>
-              <option value="interested">Interested</option>
-              <option value="not_interested">Not Interested</option>
-              <option value="enrolled">Enrolled</option>
-            </select>
-            <FunnelIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
-          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="w-full px-4 py-2 border rounded-lg bg-white shadow-sm"
+          >
+            <option value="all">All Status</option>
+            <option value="enquired">Enquired</option>
+            <option value="interested">Interested</option>
+            <option value="not_interested">Not Interested</option>
+            <option value="enrolled">Enrolled</option>
+          </select>
 
-          <div className="relative">
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-              className="w-full px-4 py-2 border rounded-lg shadow-sm"
-            />
-            <CalendarIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
-          </div>
+          <input
+            type="date"
+            value={dateFrom}
+            onChange={(e) => setDateFrom(e.target.value)}
+            className="w-full px-4 py-2 border rounded-lg shadow-sm"
+          />
 
-          <div className="relative">
-            <input
-              type="date"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-              className="w-full px-4 py-2 border rounded-lg shadow-sm"
-            />
-            <CalendarIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
-          </div>
+          <input
+            type="date"
+            value={dateTo}
+            onChange={(e) => setDateTo(e.target.value)}
+            className="w-full px-4 py-2 border rounded-lg shadow-sm"
+          />
         </div>
 
         <div className="text-right">
@@ -243,8 +242,16 @@ function Enquiry() {
                       <option value="enrolled">Enrolled</option>
                     </select>
                   </td>
-                  <td className="p-3">
+                  <td className="p-3 space-x-2">
                     <button onClick={() => onDeleteData(e._id)} className="text-red-600 text-sm hover:underline">Delete</button>
+                    {e.status === 'interested'?(
+                      <button
+                        onClick={() => generateFormLink(e._id,e.courseName,e.courseID.fees)}
+                        className="text-blue-600 text-sm hover:underline"
+                      >
+                        Generate Form
+                      </button>
+                    ):""}
                   </td>
                 </tr>
               ))
