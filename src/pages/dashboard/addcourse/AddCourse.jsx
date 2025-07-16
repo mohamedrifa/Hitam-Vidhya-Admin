@@ -200,9 +200,9 @@ if (loading) return <CourseEditSkeleton />;
 
       {/* Form */}
       <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg shadow-slate-200/50 border border-slate-200/60 overflow-hidden">
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-8 py-6 border-b border-slate-200/60">
+        <div className="bg-gradient-to-r from-slate-100 to-slate-200 px-8 py-6 border-b border-slate-200/60">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-xl">
+            <div className="p-2 bg-gradient-to-r from-green-500 to-green-500 rounded-xl">
               <AcademicCapIcon className="w-6 h-6 text-white" />
             </div>
             <h2 className="text-xl font-bold text-slate-800">Course Information</h2>
@@ -218,11 +218,11 @@ if (loading) return <CourseEditSkeleton />;
                 Course Category *
               </label>
               <div className="relative">
-                <select
+                <select 
                   name="category"
                   value={formData.category}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                  className={`w-full pl-4 py-3 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium  ${
                     errors.category ? 'border-red-300 bg-red-50' : 'border-slate-200'
                   }`}
                 >
@@ -230,7 +230,7 @@ if (loading) return <CourseEditSkeleton />;
                   <option value="IT">IT</option>
                   <option value="NON IT">Non-IT</option>
                 </select>
-                <AcademicCapIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                <AcademicCapIcon className="absolute right-7 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
               </div>
               {errors.category && (
                 <p className="text-sm text-red-600 flex items-center space-x-1">
@@ -251,7 +251,7 @@ if (loading) return <CourseEditSkeleton />;
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="Enter course name"
-                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                   errors.name ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               />
@@ -272,7 +272,7 @@ if (loading) return <CourseEditSkeleton />;
                 name="type"
                 value={formData.type}
                 onChange={handleChange}
-                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                   errors.type ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               >
@@ -297,7 +297,7 @@ if (loading) return <CourseEditSkeleton />;
                 name="course_level"
                 value={formData.course_level}
                 onChange={handleChange}
-                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                   errors.course_level ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               >
@@ -327,7 +327,7 @@ if (loading) return <CourseEditSkeleton />;
                   value={formData.duration}
                   onChange={handleChange}
                   placeholder="e.g., 6 weeks"
-                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                     errors.duration ? 'border-red-300 bg-red-50' : 'border-slate-200'
                   }`}
                 />
@@ -353,7 +353,7 @@ if (loading) return <CourseEditSkeleton />;
                   value={formData.fees}
                   onChange={handleChange}
                   placeholder="Enter fees amount"
-                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                     errors.fees ? 'border-red-300 bg-red-50' : 'border-slate-200'
                   }`}
                 />
@@ -380,7 +380,7 @@ if (loading) return <CourseEditSkeleton />;
                   placeholder="Enter discount percentage"
                   min="0"
                   max="100"
-                  className="w-full px-4 py-3 pl-4 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 border-slate-200"
+                  className="w-full px-4 py-3 pl-4 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 border-slate-200"
                 />
               </div>
               {errors.discount && (
@@ -403,7 +403,7 @@ if (loading) return <CourseEditSkeleton />;
                 value={formData.days_left}
                 onChange={handleChange}
                 placeholder="Enter number of days"
-                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                   errors.days_left ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               />
@@ -430,7 +430,7 @@ if (loading) return <CourseEditSkeleton />;
                   min="0"
                   max="5"
                   step="0.1"
-                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                     errors.ratings ? 'border-red-300 bg-red-50' : 'border-slate-200'
                   }`}
                 />
@@ -451,7 +451,7 @@ if (loading) return <CourseEditSkeleton />;
             <div>
               <label
                 htmlFor="coverImageInput"
-                className="inline-block cursor-pointer px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-semibold shadow-md hover:shadow-lg"
+                className="inline-block cursor-pointer px-6 py-3 bg-gradient-to-r from-green-600 to-green-600 text-white rounded-2xl hover:from-green-700 hover:to-green-700 transition-all duration-200 font-semibold shadow-md hover:shadow-lg"
               >
                 Upload Cover Image
               </label>
@@ -465,7 +465,7 @@ if (loading) return <CourseEditSkeleton />;
             </div>
 
             {uploading ? (
-              <p className="text-sm text-blue-600 mt-2">Uploading image...</p>
+              <p className="text-sm text-green-600 mt-2">Uploading image...</p>
             ) : formData.template_image && (
               <div className="space-y-2">
                 <img
@@ -499,7 +499,7 @@ if (loading) return <CourseEditSkeleton />;
                 onChange={handleChange}
                 rows={4}
                 placeholder="Enter course description"
-                className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 resize-none ${
+                className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 resize-none ${
                   errors.description ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               />
@@ -525,7 +525,7 @@ if (loading) return <CourseEditSkeleton />;
             </button>
             <button
               type="submit" disabled={uploading}
-              className="flex items-center space-x-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-semibold shadow-lg shadow-blue-200/50 hover:shadow-xl hover:scale-105"
+              className="flex items-center space-x-2 px-8 py-3 bg-gradient-to-r from-green-600 to-green-600 text-white rounded-2xl hover:from-green-700 hover:to-green-700 transition-all duration-200 font-semibold shadow-lg shadow-green-200/50 hover:shadow-xl hover:scale-105"
             >
               <CheckCircleIcon className="w-5 h-5" />
               <span>{isEditing ? 'Update Course' : 'Add Course'}</span>

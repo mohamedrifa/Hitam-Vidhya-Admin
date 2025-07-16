@@ -146,7 +146,7 @@ function Enquiry() {
     <div className="p-4 sm:p-6 md:p-8 space-y-10">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-4xl font-bold text-slate-800">Enquiry Management</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-green-600">Enquiry Management</h1>
           <p className="text-slate-600 mt-1 text-sm md:text-base">Track and manage course enquiries.</p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -163,7 +163,7 @@ function Enquiry() {
 
       <div className="bg-white rounded-2xl shadow border p-4 sm:p-6 space-y-6">
         <div className="flex items-center gap-2 mb-4">
-          <AdjustmentsHorizontalIcon className="w-5 h-5 text-blue-500" />
+          <AdjustmentsHorizontalIcon className="w-5 h-5 text-green-500" />
           <h2 className="text-base sm:text-lg font-bold text-slate-800">Filters</h2>
         </div>
 
@@ -257,7 +257,7 @@ function Enquiry() {
                       {e.status === 'interested' && (
                         <button
                           onClick={() => generateFormLink(e._id, e.courseName, e.courseID?.fees)}
-                          className="text-blue-600 text-sm hover:underline"
+                          className="text-green-600 text-sm hover:underline"
                         >
                           Generate Form
                         </button>
@@ -284,7 +284,7 @@ function Enquiry() {
           <button
             key={i}
             onClick={() => setCurrentPage(i + 1)}
-            className={`px-4 py-2 border rounded ${currentPage === i + 1 ? 'bg-blue-600 text-white' : ''}`}
+            className={`px-4 py-2 border rounded ${currentPage === i + 1 ? 'bg-green-600 text-white' : ''}`}
           >
             {i + 1}
           </button>

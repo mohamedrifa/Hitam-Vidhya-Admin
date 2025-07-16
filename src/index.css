@@ -1,22 +1,24 @@
 @import "tailwindcss";
-
 .animate-spin {
-  animation: spin 1s linear infinite;
+    animation: spin 1s linear infinite;
 }
 
 @keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
+
 /* Optional: in your Tailwind base CSS */
+
 .input-field {
-  @apply w-full px-4 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500;
+    @apply w-full px-4 py-2 border rounded-lg shadow-sm focus: outline-none focus: ring-2 focus: ring-blue-500;
 }
+
 .error-text {
-  @apply text-sm text-red-600 mt-1;
+    @apply text-sm text-red-600 mt-1;
 }

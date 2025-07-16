@@ -162,7 +162,7 @@ function Dashboard() {
     <div className="p-4 sm:p-6 lg:p-8 space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">Dashboard</h1>
+        <h1 className="text-2xl sm:text-3xl  font-bold text-green-600">Dashboard</h1>
         <p className="text-sm sm:text-base text-slate-600 mt-1">
           Quick overview of current enquiry stats
         </p>

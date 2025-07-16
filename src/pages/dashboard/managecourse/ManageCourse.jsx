@@ -99,7 +99,7 @@ function ManageCourses() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-800 via-slate-700 to-slate-600 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold bg-gradient-to-r pb-2 from-green-800 via-green-700 to-green-600 bg-clip-text text-transparent">
             Manage Courses
           </h1>
           <p className="mt-2 text-slate-600 font-medium">Add, edit, and manage course offerings</p>
@@ -111,7 +111,7 @@ function ManageCourses() {
           </div>
           <button
             onClick={() => navigate('/app/addcourses')}
-            className="group flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-semibold shadow-lg shadow-blue-200/50 hover:shadow-xl hover:scale-105"
+            className="group flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-green-600 to-green-600 text-white rounded-2xl hover:from-green-700 hover:to-green-700 transition-all duration-200 font-semibold shadow-lg shadow-green-200/50 hover:shadow-xl hover:scale-105"
           >
             <PlusIcon className="w-5 h-5 group-hover:rotate-90 transition-transform duration-200" />
             <span>Add Course</span>
@@ -138,11 +138,11 @@ function ManageCourses() {
                 <CourseSkeletonRows count={5} />
               ) : (
                 filteredCourses.map((course) => (
-                  <tr key={course._id} className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-indigo-50/50 transition-all duration-200">
+                  <tr key={course._id} className="hover:bg-gradient-to-r hover:from-green-50/50 hover:to-indigo-50/50 transition-all duration-200">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
                         course.category === 'IT'
-                          ? 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border-blue-200'
+                          ? 'bg-gradient-to-r from-green-100 to-cyan-100 text-green-800 border-green-200'
                           : 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 border-purple-200'
                       }`}>
                         {course.category}
@@ -177,7 +177,7 @@ function ManageCourses() {
                       <div className="flex space-x-3">
                         <button
                           onClick={() => navigate(`/app/edit-course/${course._id}`)}
-                          className="group p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700 transition-all duration-200 hover:scale-110"
+                          className="group p-2 rounded-xl bg-green-50 hover:bg-green-100 text-green-600 hover:text-green-700 transition-all duration-200 hover:scale-110"
                         >
                           <PencilIcon className="w-4 h-4 group-hover:rotate-12 transition-transform duration-200" />
                         </button>
