@@ -1,17 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
+import {
   PlusIcon,
   PencilIcon,
   TrashIcon,
   ArrowDownTrayIcon,
-  MagnifyingGlassIcon,
   AcademicCapIcon,
   BookOpenIcon,
-  FunnelIcon,
-  SparklesIcon
+  SparklesIcon,
 } from '@heroicons/react/24/outline';
-import api from '../../../services/api'
+import api from '../../../services/api';
 
 function ManageCourses() {
   const navigate = useNavigate();
@@ -20,67 +18,61 @@ function ManageCourses() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [setHasMore] = useState(true);
-
+  const [hasMore, setHasMore] = useState(true);
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this course?')) return;
 
     try {
       await api.delete(`/courses/${id}`);
-      setCourses(prev => prev.filter(course => course._id !== id)); // update list after deletion
+      setCourses((prev) => prev.filter((course) => course._id !== id));
     } catch (err) {
       console.error('Delete error:', err);
       alert('❌ Failed to delete course');
     }
   };
 
+  const fetchCourses = async (nextPage = 1) => {
+    try {
+      setLoading(true);
+      const res = await api.get(`/courses?page=${nextPage}&limit=10`);
+      const data = Array.isArray(res.data) ? res.data : res.data.data;
 
-  const filteredCourses = courses.filter(course => {
-    const matchesSearch = course.name.toLowerCase().includes(searchTerm.toLowerCase());
+      if (nextPage === 1) {
+        setCourses(data);
+      } else {
+        // Deduplicate
+        setCourses((prev) => [
+          ...new Map([...prev, ...data].map((item) => [item._id, item])).values(),
+        ]);
+      }
 
-    const courseCategory = course.category?.toLowerCase() || '';
-    const selectedCategory = categoryFilter.toLowerCase();
-
-    const matchesCategory = selectedCategory === 'all' || courseCategory === selectedCategory;
-
-    return matchesSearch && matchesCategory;
-  }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-
-  // Move this OUTSIDE of useEffect
-const fetchCourses = async (nextPage = 1) => {
-  try {
-    setLoading(true);
-    const res = await api.get(`/courses?page=${nextPage}&limit=10`);
-    const data = Array.isArray(res.data) ? res.data : res.data.data;
-
-    if (nextPage === 1) {
-      setCourses(data);
-    } else {
-      setCourses(prev => [...prev, ...data]);
+      setHasMore(data.length === 10); // Less than 10? No more pages
+      setPage(nextPage);
+    } catch (err) {
+      console.error('Error fetching courses:', err);
+    } finally {
+      setLoading(false);
     }
+  };
 
-    setHasMore(data.length === 10); // if fewer than 10, no more pages
-    setPage(nextPage);
-  } catch (err) {
-    console.error('Error fetching courses:', err);
-  } finally {
-    setLoading(false);
-  }
-};
+  useEffect(() => {
+    fetchCourses(1);
+  }, []);
 
-// Then call it in a clean useEffect
-useEffect(() => {
-  fetchCourses(1);
-}, []);
+  const filteredCourses = courses
+    .filter((course) => {
+      const matchesSearch = course.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const courseCategory = course.category?.toLowerCase() || '';
+      const selectedCategory = categoryFilter.toLowerCase();
+      const matchesCategory = selectedCategory === 'all' || courseCategory === selectedCategory;
+      return matchesSearch && matchesCategory;
+    })
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-
-  if (loading) {
+  if (loading && page === 1) {
     return <div className="text-center py-12 text-slate-500 font-medium">Loading courses...</div>;
   }
-
-
 
   return (
     <div className="p-6 space-y-8">
@@ -106,30 +98,19 @@ useEffect(() => {
           </button>
         </div>
       </div>
+
       {/* Table */}
       <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg shadow-slate-200/50 border border-slate-200/60 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200">
             <thead className="bg-gradient-to-r from-slate-50 to-slate-100">
               <tr>
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
-                  Category
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
-                  Course Name
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
-                  Course Type
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
-                  Duration
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
-                  Price
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
-                  Actions
-                </th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Category</th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Course Name</th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Course Type</th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Duration</th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Price</th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-slate-100">
@@ -137,8 +118,8 @@ useEffect(() => {
                 <tr key={course._id} className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-indigo-50/50 transition-all duration-200">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
-                      course.category === 'IT' 
-                        ? 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border-blue-200' 
+                      course.category === 'IT'
+                        ? 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border-blue-200'
                         : 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 border-purple-200'
                     }`}>
                       {course.category}
@@ -156,8 +137,8 @@ useEffect(() => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
-                      course.type === 'Certification' 
-                        ? 'bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-800 border-emerald-200' 
+                      course.type === 'Certification'
+                        ? 'bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-800 border-emerald-200'
                         : 'bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 border-amber-200'
                     }`}>
                       {course.type}
@@ -190,7 +171,6 @@ useEffect(() => {
             </tbody>
           </table>
         </div>
-        
 
         {filteredCourses.length === 0 && (
           <div className="text-center py-16">
@@ -200,15 +180,18 @@ useEffect(() => {
           </div>
         )}
       </div>
-      <div className="flex justify-end">
-        <button
-          onClick={() => fetchCourses(page + 1)}
-          className="flex items-center justify-center space-x-2 px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-2xl hover:from-emerald-600 hover:to-teal-600 transition-all duration-200 font-semibold shadow-lg shadow-emerald-200/50 hover:shadow-xl hover:scale-105"
-        >
-          <ArrowDownTrayIcon className="w-5 h-5" />
-          <span>Load More Courses</span>
-        </button>
-      </div>
+
+      {hasMore && (
+        <div className="flex justify-end">
+          <button
+            onClick={() => fetchCourses(page + 1)}
+            className="flex items-center justify-center space-x-2 px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-2xl hover:from-emerald-600 hover:to-teal-600 transition-all duration-200 font-semibold shadow-lg shadow-emerald-200/50 hover:shadow-xl hover:scale-105"
+          >
+            <ArrowDownTrayIcon className="w-5 h-5" />
+            <span>Load More Courses</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
