@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { FileText, BarChart3, Home, PlusSquare } from 'lucide-react';
+import { FileText, BarChart3, PlusSquare } from 'lucide-react';
 import { clsx } from 'clsx';
 
 function SideBar({ onClose }) {
@@ -8,10 +8,9 @@ function SideBar({ onClose }) {
   const location = useLocation();
 
   const menuItems = [
-    { id: 'home', label: 'Home', icon: Home, path: '/app' },
-    { id: 'dashboard', label: 'Dashboard', icon: BarChart3, path: '/app/new-post' },
-    { id: 'enquiry', label: 'Enquiry', icon: FileText, path: '/app/drafts' },
-    { id: 'manage-courses', label: 'Manage Courses', icon: PlusSquare, path: '/app/dashboard' },
+    { id: 'dashboard', label: 'Dashboard', icon: BarChart3, path: '/app/dashboard' },
+    { id: 'enquiry', label: 'Enquiry', icon: FileText, path: '/app/enquiry' },
+    { id: 'manage-courses', label: 'Manage Courses', icon: PlusSquare, path: '/app/managecourses' },
   ];
 
   const handleNavigate = (path) => {

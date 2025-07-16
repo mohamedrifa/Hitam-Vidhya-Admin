@@ -1,14 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import {
-  FunnelIcon,
   ArrowDownTrayIcon,
-  CalendarIcon,
   UserGroupIcon,
   ChartBarIcon,
   AdjustmentsHorizontalIcon
 } from '@heroicons/react/24/outline';
 import api from '../../../services/api.js';
-
 
 function Enquiry() {
   const [enquiries, setEnquiries] = useState([]);
@@ -18,11 +15,9 @@ function Enquiry() {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const[course,setCourse]=useState(null)
 
   const itemsPerPage = 30;
 
-  // Set default date range (last 30 days)
   useEffect(() => {
     const today = new Date();
     const past = new Date();
@@ -30,7 +25,6 @@ function Enquiry() {
     setDateTo(today.toISOString().split('T')[0]);
     setDateFrom(past.toISOString().split('T')[0]);
   }, []);
-
 
   const fetchEnquiries = async () => {
     try {
@@ -42,9 +36,8 @@ function Enquiry() {
           endDate: dateTo,
           page: currentPage,
           limit: itemsPerPage,
-        }
+        },
       });
-
       setEnquiries(res.data.docs || []);
       setTotalPages(res.data.totalPages || 1);
       setLoading(false);
@@ -76,16 +69,22 @@ function Enquiry() {
           startDate: dateFrom,
           endDate: dateTo,
           page: 1,
-          limit: 10000
-        }
+          limit: 10000,
+        },
       });
 
       const headers = ['Name', 'Email', 'Phone', 'Course Name', 'Contact Date', 'Contact Time', 'Status'];
       const csvContent = [
         headers.join(','),
-        ...res.data.docs.map(e => [
-          e.name, e.email, e.mobile, e.courseName, e.date, e.time, e.status
-        ].join(','))
+        ...res.data.docs.map((e) => [
+          e.name,
+          e.email,
+          e.mobile,
+          e.courseName,
+          e.date,
+          e.time,
+          e.status,
+        ].join(',')),
       ].join('\n');
 
       const blob = new Blob([csvContent], { type: 'text/csv' });
@@ -112,8 +111,7 @@ function Enquiry() {
     }
   };
 
-  const generateFormLink = async (id,courseName,fees) => {
-
+  const generateFormLink = async (id, courseName, fees) => {
     const url = `${window.location.origin}/enrol?id=${id}&courseName=${courseName}&fees=${fees}`;
     navigator.clipboard.writeText(url);
     alert('Form link copied to clipboard!\n\n' + url);
@@ -121,94 +119,104 @@ function Enquiry() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'interested': return 'bg-green-100 text-green-800 border-green-200';
-      case 'not_interested': return 'bg-red-100 text-red-800 border-red-200';
-      case 'enrolled': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'interested':
+        return 'bg-green-100 text-green-800 border-green-200';
+      case 'not_interested':
+        return 'bg-red-100 text-red-800 border-red-200';
+      case 'enrolled':
+        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-200';
     }
   };
 
   const SkeletonRow = () => (
     <tr className="animate-pulse bg-slate-50">
-      {Array(7).fill().map((_, i) => (
-        <td key={i} className="p-3"><div className="h-4 bg-slate-200 rounded w-full"></div></td>
-      ))}
+      {Array(7)
+        .fill()
+        .map((_, i) => (
+          <td key={i} className="p-3">
+            <div className="h-4 bg-slate-200 rounded w-full"></div>
+          </td>
+        ))}
     </tr>
   );
 
-
-
-
-
   return (
-    <div className="p-6 space-y-10">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="p-4 sm:p-6 md:p-8 space-y-10">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold text-slate-800">Enquiry Management</h1>
-          <p className="text-slate-600 mt-2">Track and manage course enquiries.</p>
+          <h1 className="text-2xl md:text-4xl font-bold text-slate-800">Enquiry Management</h1>
+          <p className="text-slate-600 mt-1 text-sm md:text-base">Track and manage course enquiries.</p>
         </div>
-        <div className="flex gap-4">
-          <div className="flex items-center bg-slate-100 rounded-xl px-4 py-2">
-            <UserGroupIcon className="w-5 h-5 text-slate-500 mr-2" />
-            <span>{enquiries.length} Enquiries</span>
+        <div className="flex flex-wrap gap-3">
+          <div className="flex items-center bg-slate-100 rounded-xl px-3 py-1.5 text-sm">
+            <UserGroupIcon className="w-4 h-4 text-slate-500 mr-2" />
+            {enquiries.length} Enquiries
           </div>
-          <div className="flex items-center bg-emerald-50 rounded-xl px-4 py-2 border border-emerald-200">
-            <ChartBarIcon className="w-5 h-5 text-emerald-600 mr-2" />
+          <div className="flex items-center bg-emerald-50 rounded-xl px-3 py-1.5 text-sm border border-emerald-200">
+            <ChartBarIcon className="w-4 h-4 text-emerald-600 mr-2" />
             <span className="font-semibold text-emerald-700">Active</span>
           </div>
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="bg-white rounded-2xl shadow border p-6 space-y-6">
-        <div className="flex items-center gap-2 mb-2">
-          <AdjustmentsHorizontalIcon className="w-6 h-6 text-blue-500" />
-          <h2 className="text-lg font-bold text-slate-800">Filters</h2>
+      <div className="bg-white rounded-2xl shadow border p-4 sm:p-6 space-y-6">
+        <div className="flex items-center gap-2 mb-4">
+          <AdjustmentsHorizontalIcon className="w-5 h-5 text-blue-500" />
+          <h2 className="text-base sm:text-lg font-bold text-slate-800">Filters</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full px-4 py-2 border rounded-lg bg-white shadow-sm"
-          >
-            <option value="all">All Status</option>
-            <option value="enquired">Enquired</option>
-            <option value="interested">Interested</option>
-            <option value="not_interested">Not Interested</option>
-            <option value="enrolled">Enrolled</option>
-          </select>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="flex flex-col">
+            <label className="text-sm font-medium text-slate-700 mb-1">Status</label>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-4 py-2 border rounded-lg bg-white shadow-sm"
+            >
+              <option value="all">All Status</option>
+              <option value="enquired">Enquired</option>
+              <option value="interested">Interested</option>
+              <option value="not_interested">Not Interested</option>
+              <option value="enrolled">Enrolled</option>
+            </select>
+          </div>
 
-          <input
-            type="date"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-            className="w-full px-4 py-2 border rounded-lg shadow-sm"
-          />
+          <div className="flex flex-col">
+            <label className="text-sm font-medium text-slate-700 mb-1">From</label>
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              className="px-4 py-2 border rounded-lg shadow-sm"
+            />
+          </div>
 
-          <input
-            type="date"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-            className="w-full px-4 py-2 border rounded-lg shadow-sm"
-          />
-        </div>
+          <div className="flex flex-col">
+            <label className="text-sm font-medium text-slate-700 mb-1">To</label>
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              className="px-4 py-2 border rounded-lg shadow-sm"
+            />
+          </div>
 
-        <div className="text-right">
-          <button
-            onClick={exportToExcel}
-            className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2 rounded-xl shadow"
-          >
-            <ArrowDownTrayIcon className="w-5 h-5" />
-            Export Excel
-          </button>
+          <div className="flex items-end">
+            <button
+              onClick={exportToExcel}
+              className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2 rounded-xl shadow w-full"
+            >
+              <ArrowDownTrayIcon className="w-5 h-5" />
+              Export Excel
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Table */}
       <div className="overflow-auto bg-white rounded-2xl shadow border p-4">
-        <table className="w-full min-w-[800px]">
+        <table className="w-full min-w-[800px] text-sm">
           <thead>
             <tr className="bg-slate-100 text-left">
               <th className="p-3">Name</th>
@@ -224,51 +232,50 @@ function Enquiry() {
             {loading
               ? Array.from({ length: 10 }).map((_, i) => <SkeletonRow key={i} />)
               : enquiries.map((e) => (
-                <tr key={e._id} className="hover:bg-slate-50">
-                  <td className="p-3 font-semibold">{e.name}</td>
-                  <td className="p-3">{e.email}</td>
-                  <td className="p-3">{e.mobile}</td>
-                  <td className="p-3">{e.courseName}</td>
-                  <td className="p-3">{new Date(e.date).toLocaleDateString()}</td>
-                  <td className="p-3">
-                    <select
-                      value={e.status}
-                      onChange={(ev) => handleStatusChange(e._id, ev.target.value)}
-                      className={`px-3 py-1 text-sm border rounded-lg ${getStatusColor(e.status)}`}
-                    >
-                      <option value="enquired">Enquired</option>
-                      <option value="interested">Interested</option>
-                      <option value="not_interested">Not Interested</option>
-                      <option value="enrolled">Enrolled</option>
-                    </select>
-                  </td>
-                  <td className="p-3 space-x-2">
-                    <button onClick={() => onDeleteData(e._id)} className="text-red-600 text-sm hover:underline">Delete</button>
-                    {e.status === 'interested'?(
-                      <button
-                        onClick={() => generateFormLink(e._id,e.courseName,e.courseID.fees)}
-                        className="text-blue-600 text-sm hover:underline"
+                  <tr key={e._id} className="hover:bg-slate-50">
+                    <td className="p-3 font-semibold">{e.name}</td>
+                    <td className="p-3">{e.email}</td>
+                    <td className="p-3">{e.mobile}</td>
+                    <td className="p-3">{e.courseName}</td>
+                    <td className="p-3">{new Date(e.date).toLocaleDateString()}</td>
+                    <td className="p-3">
+                      <select
+                        value={e.status}
+                        onChange={(ev) => handleStatusChange(e._id, ev.target.value)}
+                        className={`px-3 py-1 text-sm border rounded-lg ${getStatusColor(e.status)}`}
                       >
-                        Generate Form
+                        <option value="enquired">Enquired</option>
+                        <option value="interested">Interested</option>
+                        <option value="not_interested">Not Interested</option>
+                        <option value="enrolled">Enrolled</option>
+                      </select>
+                    </td>
+                    <td className="p-3 space-x-2">
+                      <button onClick={() => onDeleteData(e._id)} className="text-red-600 text-sm hover:underline">
+                        Delete
                       </button>
-                    ):""}
-                  </td>
-                </tr>
-              ))
-            }
+                      {e.status === 'interested' && (
+                        <button
+                          onClick={() => generateFormLink(e._id, e.courseName, e.courseID?.fees)}
+                          className="text-blue-600 text-sm hover:underline"
+                        >
+                          Generate Form
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
           </tbody>
         </table>
-
         {!loading && enquiries.length === 0 && (
-          <div className="text-center py-10 text-slate-500">No enquiries found.</div>
+          <div className="text-center py-10 text-slate-500">No data available.</div>
         )}
       </div>
 
-      {/* Pagination */}
-      <div className="flex gap-2 justify-center pt-4">
+      <div className="flex flex-wrap gap-2 justify-center pt-4">
         <button
           disabled={currentPage === 1}
-          onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
+          onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
           className="px-4 py-2 border rounded disabled:opacity-40"
         >
           Prev
@@ -284,7 +291,7 @@ function Enquiry() {
         ))}
         <button
           disabled={currentPage === totalPages}
-          onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
+          onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
           className="px-4 py-2 border rounded disabled:opacity-40"
         >
           Next

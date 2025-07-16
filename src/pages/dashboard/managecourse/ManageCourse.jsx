@@ -10,6 +10,7 @@ import {
   SparklesIcon,
 } from '@heroicons/react/24/outline';
 import api from '../../../services/api';
+import CourseSkeletonRows from '../../../components/Loader/CourseSkeleton';
 
 function ManageCourses() {
   const navigate = useNavigate();
@@ -19,16 +20,16 @@ function ManageCourses() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this course?')) return;
-
     try {
       await api.delete(`/courses/${id}`);
       setCourses((prev) => prev.filter((course) => course._id !== id));
     } catch (err) {
       console.error('Delete error:', err);
-      alert('❌ Failed to delete course');
+    } finally {
+      setConfirmDeleteId(null);
     }
   };
 
@@ -41,13 +42,12 @@ function ManageCourses() {
       if (nextPage === 1) {
         setCourses(data);
       } else {
-        // Deduplicate
         setCourses((prev) => [
           ...new Map([...prev, ...data].map((item) => [item._id, item])).values(),
         ]);
       }
 
-      setHasMore(data.length === 10); // Less than 10? No more pages
+      setHasMore(data.length === 10);
       setPage(nextPage);
     } catch (err) {
       console.error('Error fetching courses:', err);
@@ -70,12 +70,32 @@ function ManageCourses() {
     })
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-  if (loading && page === 1) {
-    return <div className="text-center py-12 text-slate-500 font-medium">Loading courses...</div>;
-  }
-
   return (
     <div className="p-6 space-y-8">
+      {/* Confirmation Modal */}
+      {confirmDeleteId && (
+        <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-center justify-center">
+          <div className="bg-white p-6 rounded-2xl shadow-xl w-full max-w-sm text-center">
+            <h2 className="text-lg font-semibold text-slate-900 mb-2">Are you sure?</h2>
+            <p className="text-sm text-slate-600 mb-6">Do you want to delete this course?</p>
+            <div className="flex justify-center space-x-4">
+              <button
+                onClick={() => handleDelete(confirmDeleteId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition"
+              >
+                Yes, Delete
+              </button>
+              <button
+                onClick={() => setConfirmDeleteId(null)}
+                className="px-4 py-2 bg-slate-200 text-slate-800 rounded-xl hover:bg-slate-300 transition"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -90,7 +110,7 @@ function ManageCourses() {
             <span className="text-sm font-medium text-slate-600">{filteredCourses.length} Courses</span>
           </div>
           <button
-            onClick={() => navigate('/app/add-course')}
+            onClick={() => navigate('/app/addcourses')}
             className="group flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-semibold shadow-lg shadow-blue-200/50 hover:shadow-xl hover:scale-105"
           >
             <PlusIcon className="w-5 h-5 group-hover:rotate-90 transition-transform duration-200" />
@@ -114,65 +134,69 @@ function ManageCourses() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-slate-100">
-              {filteredCourses.map((course) => (
-                <tr key={course._id} className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-indigo-50/50 transition-all duration-200">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
-                      course.category === 'IT'
-                        ? 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border-blue-200'
-                        : 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 border-purple-200'
-                    }`}>
-                      {course.category}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center">
-                        <SparklesIcon className="w-5 h-5 text-white" />
+              {loading && page === 1 ? (
+                <CourseSkeletonRows count={5} />
+              ) : (
+                filteredCourses.map((course) => (
+                  <tr key={course._id} className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-indigo-50/50 transition-all duration-200">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
+                        course.category === 'IT'
+                          ? 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border-blue-200'
+                          : 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 border-purple-200'
+                      }`}>
+                        {course.category}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center">
+                        <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center">
+                          <SparklesIcon className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="ml-3">
+                          <div className="text-sm font-bold text-slate-900">{course.name}</div>
+                        </div>
                       </div>
-                      <div className="ml-3">
-                        <div className="text-sm font-bold text-slate-900">{course.name}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
+                        course.type === 'Certification'
+                          ? 'bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-800 border-emerald-200'
+                          : 'bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 border-amber-200'
+                      }`}>
+                        {course.type}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">
+                      {course.duration}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
+                      ₹{course.fees}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                      <div className="flex space-x-3">
+                        <button
+                          onClick={() => navigate(`/app/edit-course/${course._id}`)}
+                          className="group p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700 transition-all duration-200 hover:scale-110"
+                        >
+                          <PencilIcon className="w-4 h-4 group-hover:rotate-12 transition-transform duration-200" />
+                        </button>
+                        <button
+                          onClick={() => setConfirmDeleteId(course._id)}
+                          className="group p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 transition-all duration-200 hover:scale-110"
+                        >
+                          <TrashIcon className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
+                        </button>
                       </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
-                      course.type === 'Certification'
-                        ? 'bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-800 border-emerald-200'
-                        : 'bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 border-amber-200'
-                    }`}>
-                      {course.type}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">
-                    {course.duration}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
-                    ₹{course.fees}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
-                    <div className="flex space-x-3">
-                      <button
-                        onClick={() => navigate(`/app/edit-course/${course._id}`)}
-                        className="group p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700 transition-all duration-200 hover:scale-110"
-                      >
-                        <PencilIcon className="w-4 h-4 group-hover:rotate-12 transition-transform duration-200" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(course._id)}
-                        className="group p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 transition-all duration-200 hover:scale-110"
-                      >
-                        <TrashIcon className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
 
-        {filteredCourses.length === 0 && (
+        {!loading && filteredCourses.length === 0 && (
           <div className="text-center py-16">
             <AcademicCapIcon className="mx-auto h-12 w-12 text-slate-400" />
             <h3 className="mt-4 text-lg font-semibold text-slate-900">No courses found</h3>

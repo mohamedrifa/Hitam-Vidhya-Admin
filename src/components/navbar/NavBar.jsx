@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   User, LogOut, ChevronDown,
-  Home, FileText, BarChart3, Menu,
+  FileText, BarChart3, Menu,
   SquarePlus
 } from 'lucide-react';
 
@@ -57,10 +57,9 @@ const NavBar = () => {
                 <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-50">
                   <div className="py-1">
                     {[
-                      { id: 'home', label: 'Home', path: '/app', icon: Home },
-                      { id: 'dashboard', label: 'Dashboard', path: '/app/new-post', icon: BarChart3 },
-                      { id: 'enquiry', label: 'Enquiry', path: '/app/drafts', icon: FileText },
-                      { id: 'manage-courses', label: 'Manage Courses', path: '/app/dashboard', icon: SquarePlus },
+                      { id: 'dashboard', label: 'Dashboard', path: '/app/dashboard', icon: BarChart3 },
+                      { id: 'enquiry', label: 'Enquiry', path: '/app/enquiry', icon: FileText },
+                      { id: 'manage-courses', label: 'Manage Courses', path: '/app/managecourses', icon: SquarePlus },
                     ].map(({ id, label, path, icon: Icon }) => (
                       <button
                         key={id}

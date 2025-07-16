@@ -10,6 +10,9 @@ import {
 } from '@heroicons/react/24/outline';
 import api from '../../../services/api';
 import { ClockIcon, StarIcon } from 'lucide-react';
+import CourseEditSkeleton from '../../../components/Loader/CourseEditSkeleton';
+import toast, { Toaster } from 'react-hot-toast';
+
 
 function AddCourse() {
   const navigate = useNavigate();
@@ -129,6 +132,9 @@ function AddCourse() {
     if (formData.ratings < 0 || formData.ratings > 5) newErrors.ratings = '0-5 only';
     if (!formData.description) newErrors.description = 'Description required';
     if (!formData.template_image) newErrors.template_image = 'Image required';
+    if (!formData.days_left) newErrors.days_left = 'days_left required';
+    if (!formData.discount) newErrors.discount = 'discout required';
+    if (!formData.ratings) newErrors.ratings = 'rating required';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -141,15 +147,15 @@ function AddCourse() {
     try {
       if (isEditing) {
         await api.put(`/courses/${id}`, formData);
-        alert('✅ Course updated');
+        toast.success('Course updated successfully!');
       } else {
         await api.post('/courses', formData);
-        alert('✅ Course added');
+        toast.success('Course successfully added!');
       }
-      navigate('/app/dashboard');
+      navigate('/app/managecourses');
     } catch (err) {
       console.error('Submit error:', err);
-      alert('❌ Failed to save course.');
+      toast.error('Failed to save course.')
     }
   };
 
@@ -170,24 +176,14 @@ function AddCourse() {
     setErrors({});
   };
 
-  // Show loading state for edit mode
-  if (loading) {
-    return (
-      <div className="p-6 text-center">
-        <div className="animate-pulse text-slate-500 text-xl">Loading course details...</div>
-      </div>
-    );
-  }
-
-
-  
-  
+if (loading) return <CourseEditSkeleton />;  
   return (
     <div className="p-6 space-y-8">
+      <Toaster position="top-right" reverseOrder={false} />
       {/* Header */}
       <div className="flex items-center space-x-4">
         <button
-          onClick={() => navigate('/app/dashboard')}
+          onClick={() => navigate('/app/managecourses')}
           className="group p-3 rounded-2xl bg-white/80 backdrop-blur-sm border border-slate-200/60 hover:bg-slate-50 text-slate-600 hover:text-slate-800 transition-all duration-200 hover:scale-105 shadow-lg shadow-slate-200/50"
         >
           <ArrowLeftIcon className="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-200" />
