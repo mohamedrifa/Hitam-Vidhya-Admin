@@ -15,6 +15,9 @@ function Enquiry() {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [formLink, setFormLink] = useState('');
+
 
   const itemsPerPage = 30;
 
@@ -116,8 +119,10 @@ function Enquiry() {
   const generateFormLink = async (id, courseName, fees) => {
     const url = `${window.location.origin}/enrol?id=${id}&courseName=${courseName}&fees=${fees}`;
     navigator.clipboard.writeText(url);
-    alert('Form link copied to clipboard!\n\n' + url);
+    setFormLink(url);
+    setModalOpen(true);
   };
+
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -253,18 +258,22 @@ function Enquiry() {
                       </select>
                     </td>
                     <td className="p-3 space-x-2">
-                      <button onClick={() => onDeleteData(e._id)} className="text-red-600 text-sm hover:underline">
+                      <button
+                        onClick={() => onDeleteData(e._id)}
+                        className="px-3 py-1 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600 transition"
+                      >
                         Delete
                       </button>
                       {e.status === 'interested' && (
                         <button
                           onClick={() => generateFormLink(e._id, e.courseName, e.courseID?.fees)}
-                          className="text-green-600 text-sm hover:underline"
+                          className="px-3 py-1 text-sm font-medium text-white bg-green-500 rounded-lg hover:bg-green-600 transition"
                         >
                           Generate Form
                         </button>
                       )}
                     </td>
+
                   </tr>
                 ))}
           </tbody>
@@ -273,6 +282,7 @@ function Enquiry() {
           <div className="text-center py-10 text-slate-500">No data available.</div>
         )}
       </div>
+      
 
       <div className="flex flex-wrap gap-2 justify-center pt-4">
         <button
@@ -299,6 +309,28 @@ function Enquiry() {
           Next
         </button>
       </div>
+        {modalOpen && (
+        <div className="fixed inset-0 z-50 backdrop-blur-sm bg-white/30 flex items-center justify-center">
+          <div className="bg-white p-6 rounded-xl shadow-xl w-full max-w-md space-y-4">
+            <h2 className="text-lg font-bold text-slate-800">Form Link Generated</h2>
+            <p className="text-sm text-slate-600">
+              Link has been copied to clipboard. You can also manually copy it below:
+            </p>
+            <div className="bg-slate-100 px-4 py-2 rounded text-slate-700 text-sm break-all border border-slate-200">
+              {formLink}
+            </div>
+            <div className="flex justify-end">
+              <button
+                onClick={() => setModalOpen(false)}
+                className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
