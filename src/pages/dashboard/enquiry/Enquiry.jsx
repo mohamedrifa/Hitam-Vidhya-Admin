@@ -19,12 +19,13 @@ function Enquiry() {
   const itemsPerPage = 30;
 
   useEffect(() => {
-    const today = new Date();
-    const past = new Date();
-    past.setDate(today.getDate() - 30);
-    setDateTo(today.toISOString().split('T')[0]);
-    setDateFrom(past.toISOString().split('T')[0]);
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    setDateFrom(startOfMonth.toISOString().split('T')[0]);
+    setDateTo(endOfMonth.toISOString().split('T')[0]);
   }, []);
+
 
   const fetchEnquiries = async () => {
     try {
@@ -54,29 +55,30 @@ function Enquiry() {
   const handleStatusChange = async (id, newStatus) => {
     try {
       await api.put(`/enquiries/${id}`, { status: newStatus });
-      fetchEnquiries();
+      setEnquiries((prev) =>
+        prev.map((enquiry) =>
+          enquiry._id === id ? { ...enquiry, status: newStatus } : enquiry
+        )
+      );
+
     } catch (err) {
       console.error('Status update failed', err);
       alert('Failed to update status');
     }
   };
 
-  const exportToExcel = async () => {
-    try {
-      const res = await api.get('/enquiries', {
-        params: {
-          status: statusFilter !== 'all' ? statusFilter : undefined,
-          startDate: dateFrom,
-          endDate: dateTo,
-          page: 1,
-          limit: 10000,
-        },
-      });
+  const exportToExcel = () => {
+    if (enquiries.length === 0) {
+      alert('No enquiries available to export.');
+      return;
+    }
 
-      const headers = ['Name', 'Email', 'Phone', 'Course Name', 'Contact Date', 'Contact Time', 'Status'];
-      const csvContent = [
-        headers.join(','),
-        ...res.data.docs.map((e) => [
+    const headers = ['Name', 'Email', 'Phone', 'Course Name', 'Contact Date', 'Contact Time', 'Status'];
+
+    const csvContent = [
+      headers.join(','),
+      ...enquiries.map((e) =>
+        [
           e.name,
           e.email,
           e.mobile,
@@ -84,21 +86,21 @@ function Enquiry() {
           e.date,
           e.time,
           e.status,
-        ].join(',')),
-      ].join('\n');
+        ].map((field) => `"${field || ''}"`).join(',')
+      ),
+    ].join('\n');
 
-      const blob = new Blob([csvContent], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'enquiries.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error('CSV Export failed:', err);
-      alert('Failed to export');
-    }
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `enquiries-page-${currentPage}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
+
 
   const onDeleteData = async (id) => {
     if (!window.confirm('Delete this enquiry?')) return;
@@ -184,7 +186,7 @@ function Enquiry() {
           </div>
 
           <div className="flex flex-col">
-            <label className="text-sm font-medium text-slate-700 mb-1">From</label>
+            <label className="text-sm font-medium text-slate-700 mb-1">Contact Date From</label>
             <input
               type="date"
               value={dateFrom}
@@ -194,7 +196,7 @@ function Enquiry() {
           </div>
 
           <div className="flex flex-col">
-            <label className="text-sm font-medium text-slate-700 mb-1">To</label>
+            <label className="text-sm font-medium text-slate-700 mb-1">Contact Date To</label>
             <input
               type="date"
               value={dateTo}
@@ -223,7 +225,7 @@ function Enquiry() {
               <th className="p-3">Email</th>
               <th className="p-3">Phone</th>
               <th className="p-3">Course</th>
-              <th className="p-3">Date</th>
+              <th className="p-3">Contact Date</th>
               <th className="p-3">Status</th>
               <th className="p-3">Action</th>
             </tr>

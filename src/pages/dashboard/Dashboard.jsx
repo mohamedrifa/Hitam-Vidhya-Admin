@@ -5,7 +5,7 @@ import {
   CheckCircleIcon,
   XCircleIcon,
 } from '@heroicons/react/24/outline';
-import { Bar, Pie } from 'react-chartjs-2';
+import { Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -123,41 +123,6 @@ function Dashboard() {
     }
   };
 
-  const interestedCount = Math.max(
-    stats.totalEnquiriesThisMonth - stats.enrolledCount - stats.notInterestedCount,
-    0
-  );
-
-  const pieChartData = {
-    labels: ['Total Enquiries', 'Interested (Not Enrolled)', 'Enrolled'],
-    datasets: [
-      {
-        data: [
-          stats.totalEnquiriesThisMonth,
-          interestedCount,
-          stats.enrolledCount
-        ],
-        backgroundColor: ['#3B82F6', '#FBBF24', '#10B981'],
-        hoverOffset: 6,
-        borderRadius: 6,
-      },
-    ],
-  };
-
-  const pieOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        position: 'bottom',
-        labels: {
-          font: { size: 12 },
-        },
-      },
-    },
-    cutout: '0%', // full pie (set to '60%' for donut)
-  };
-
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-8">
       {/* Header */}
@@ -186,26 +151,13 @@ function Dashboard() {
         ))}
       </div>
 
-      {/* Charts Grid: Bar and Pie side-by-side */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Monthly Enrolled Comparison */}
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
-          <h2 className="text-lg sm:text-xl font-semibold text-slate-800 mb-4">
-            Monthly Enrolled Comparison
-          </h2>
-          <div className="w-full h-72 sm:h-80 md:h-96">
-            <Bar data={barChartData} options={barOptions} />
-          </div>
-        </div>
-
-        {/* Pie Chart */}
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
-          <h2 className="text-lg sm:text-xl font-semibold text-slate-800 mb-4 text-center">
-            Enquiry Breakdown (This Month)
-          </h2>
-          <div className="w-full h-72 sm:h-80 md:h-96">
-            <Pie data={pieChartData} options={pieOptions} />
-          </div>
+      {/* Bar Chart Only */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+        <h2 className="text-lg sm:text-xl font-semibold text-slate-800 mb-4">
+          Monthly Enrolled Comparison
+        </h2>
+        <div className="w-full h-72 sm:h-80 md:h-96">
+          <Bar data={barChartData} options={barOptions} />
         </div>
       </div>
     </div>
