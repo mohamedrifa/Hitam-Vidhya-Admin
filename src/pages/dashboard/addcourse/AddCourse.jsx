@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeftIcon,
@@ -36,6 +36,7 @@ function AddCourse() {
   const [loading, setLoading] = useState(isEditing); // only load when editing
   const [uploading, setUploading] = useState(false);
   const [errors, setErrors] = useState({});
+  const descriptionRef = useRef(null);
 
   // Fetch existing course data for edit mode
   useEffect(() => {
@@ -44,18 +45,18 @@ function AddCourse() {
         const res = await api.get(`/courses/${id}`);
         const course = res.data;
         setFormData({
-  category: course.category || '',
-  name: course.name || '',
-  type: course.type || '',
-  course_level: course.course_level || '',
-  duration: course.duration || '',
-  fees: course.fees || '',
-  discount: course.discount || '',
-  days_left: course.days_left || '',
-  ratings: course.ratings || '',
-  description: course.description || '',
-  template_image: course.template_image || '',
-});
+          category: course.category || '',
+          name: course.name || '',
+          type: course.type || '',
+          course_level: course.course_level || '',
+          duration: course.duration || '',
+          fees: course.fees || '',
+          discount: course.discount || '',
+          days_left: course.days_left || '',
+          ratings: course.ratings || '',
+          description: course.description || '',
+          template_image: course.template_image || '',
+        });
 
       } catch (err) {
         console.error('Fetch error:', err);
@@ -68,16 +69,33 @@ function AddCourse() {
     if (isEditing) fetchInitialData();
   }, [id, isEditing]);
 
+  useEffect(() => {
+    if (descriptionRef.current) {
+      descriptionRef.current.style.height = 'auto';
+      descriptionRef.current.style.height = `${descriptionRef.current.scrollHeight}px`;
+    }
+  }, [formData.description]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
+
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }));
     }
+
+    if (name === 'description') {
+      const textarea = descriptionRef.current;
+      if (textarea) {
+        textarea.style.height = 'auto';
+        textarea.style.height = `${textarea.scrollHeight}px`;
+      }
+    }
   };
+
 
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
@@ -179,7 +197,6 @@ function AddCourse() {
 if (loading) return <CourseEditSkeleton />;  
   return (
     <div className="p-6 space-y-8">
-      <Toaster position="top-right" reverseOrder={false} />
       {/* Header */}
       <div className="flex items-center space-x-4">
         <button
@@ -494,15 +511,16 @@ if (loading) return <CourseEditSkeleton />;
             </label>
             <div className="relative">
               <textarea
+                ref={descriptionRef}
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                rows={4}
                 placeholder="Enter course description"
-                className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 resize-none ${
+                className={`resize-none w-full overflow-hidden px-6 py-3 pl-12 border rounded-2xl text-justify focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200${
                   errors.description ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               />
+
               <DocumentTextIcon className="absolute left-3 top-4 w-5 h-5 text-slate-400" />
             </div>
             {errors.description && (
