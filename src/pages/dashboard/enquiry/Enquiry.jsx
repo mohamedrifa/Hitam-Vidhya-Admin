@@ -58,15 +58,20 @@ function Enquiry() {
     fetchEnquiries();
   }, [statusFilter, dateFrom, dateTo, currentPage]);
 
-  const handleStatusChange = async (id, newStatus) => {
-    try {
-      await api.put(`/enquiries/${id}`, { status: newStatus });
-      fetchEnquiries();
-    } catch (err) {
-      console.error('Status update failed', err);
-      alert('Failed to update status');
-    }
-  };
+const handleStatusChange = async (id, newStatus) => {
+  try {
+    await api.put(`/enquiries/${id}`, { status: newStatus });
+
+    // Update the state locally instead of refetching
+    setEnquiries(prev =>
+      prev.map(e => e._id === id ? { ...e, status: newStatus } : e)
+    );
+  } catch (err) {
+    console.error('Status update failed', err);
+    alert('Failed to update status');
+  }
+};
+
 
   const exportToExcel = async () => {
     try {
@@ -138,7 +143,7 @@ function Enquiry() {
 
 
 
-
+  console.log(enquiries)
 
   return (
     <div className="p-6 space-y-10">
