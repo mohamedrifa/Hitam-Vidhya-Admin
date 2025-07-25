@@ -37,37 +37,28 @@ function App() {
             <Dashboard />
           </ProtectedRoute>
         } />
-        <Route path="/app" element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        } />
-        <Route path="/app/new-post" element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        } />
-        <Route path="/app/dashboard" element={
+      
+        <Route path="/course" element={
           <ProtectedRoute>
             <ManageCourses />
           </ProtectedRoute>
         } />
-        <Route path="/app/drafts" element={
+        <Route path="/drafts" element={
           <ProtectedRoute>
             <Enquiry />
           </ProtectedRoute>
         } />
-        <Route path="/app/add-course" element={
+        <Route path="/add-course" element={
           <ProtectedRoute>
             <AddCourse />
           </ProtectedRoute>
         } />
-        <Route path="/app/edit-course/:id" element={
+        <Route path="/edit-course/:id" element={
           <ProtectedRoute>
             <AddCourse />
           </ProtectedRoute>
         } />
-        <Route path="/app/profile" element={
+        <Route path="/profile" element={
           <ProtectedRoute>
             <ProfilePage />
           </ProtectedRoute>

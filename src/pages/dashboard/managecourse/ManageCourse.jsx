@@ -76,7 +76,7 @@ function ManageCourses() {
             <span className="text-sm font-medium text-slate-600">{courses.length} Courses</span>
           </div>
           <button
-            onClick={() => navigate('/app/add-course')}
+            onClick={() => navigate('/add-course')}
             className="group flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-semibold shadow-lg hover:scale-105"
           >
             <PlusIcon className="w-5 h-5 group-hover:rotate-90 transition-transform duration-200" />
@@ -171,7 +171,7 @@ function ManageCourses() {
                   <td className="px-6 py-4">
                     <div className="flex space-x-3">
                       <button
-                        onClick={() => navigate(`/app/edit-course/${course._id}`)}
+                        onClick={() => navigate(`/edit-course/${course._id}`)}
                         className="p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition-all hover:scale-110"
                         title="Edit Course"
                       >

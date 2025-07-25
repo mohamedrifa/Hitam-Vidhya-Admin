@@ -1,5 +1,6 @@
 import api from './api'
 import { toast } from 'react-hot-toast'
+import Cookies from "js-cookie"
 
 export const register = async (userData) => {
   try {
@@ -16,7 +17,7 @@ export const verifyOTP = async (otpData) => {
   try {
     const response = await api.post('/auth/verify-otp', otpData)
     toast.success(response.data.message)
-    localStorage.setItem('token', response.data.data.token)
+     Cookies.set('token', response.data.data.token,{expires: 1})
     return response.data
   } catch (error) {
     toast.error(error.response?.data?.message || 'OTP verification failed')
@@ -24,21 +25,37 @@ export const verifyOTP = async (otpData) => {
   }
 }
 
-export const login = async (credentials) => {
+export const login = async (credentials, navigate) => {
   try {
-    const response = await api.post('/auth/login', credentials)
-    toast.success(response.data.message)
-    localStorage.setItem('token', response.data.data.token)
-    return response.data
+    const response = await api.post('/auth/login', credentials);
+
+    // Store token in cookie (1 day)
+    Cookies.set('token', response.data.data.token, { expires: 1 });
+
+    toast.success(response.data.message);
+    return response.data;
   } catch (error) {
-    toast.error(error.response?.data?.message || 'Login failed')
-    throw error
+    const status = error?.response?.status;
+
+    if (status === 403) {
+      toast.error("Please verify your email before logging in");
+
+      // Redirect with email passed in state
+      navigate('/verify-otp', {
+        state: { email: credentials.email }
+      });
+    } else {
+      toast.error(error.response?.data?.message || 'Login failed');
+    }
+
+    throw error;
   }
-}
+};
+
 
 export const resendOTP = async (email) => {
   try {
-    const response = await api.post('/auth/resend-otp',  email )
+    const response = await api.post('/auth/resend-otp',  {email} )
     toast.success(response.data.message)
     return response.data
   } catch (error) {
@@ -74,12 +91,12 @@ export const getCurrentUser = async () => {
     const response = await api.get('/auth/user')
     return response.data
   } catch (error) {
-    localStorage.removeItem('token')
+      Cookies.remove('token')
     throw error
   }
 }
 
 export const logout = () => {
-  localStorage.removeItem('token')
+  Cookies.remove('token')
   window.location.href = '/login'
 }

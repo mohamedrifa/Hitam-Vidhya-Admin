@@ -17,16 +17,18 @@ export default function Login() {
   }
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    try {
-      await login(formData)
-      navigate('/')
-    } finally {
-      setLoading(false)
-    }
+  e.preventDefault();
+  setLoading(true);
+  try {
+    await login(formData, navigate);
+    navigate('/');
+  } catch (error) {
+    // ❗️Don't let it crash silently
+    console.error("Login error:", error);
+  } finally {
+    setLoading(false);
   }
-
+};
   return (
     <form className="space-y-6" onSubmit={handleSubmit}>
        

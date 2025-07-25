@@ -53,7 +53,7 @@ export default function VerifyOTP() {
     <form className="space-y-6" onSubmit={handleSubmit}>
       <div className="text-center">
         <p className="text-sm text-gray-600">
-          We've sent a verification code to {email}
+          Get verification code from Hitam Vidhya 
         </p>
       </div>
 

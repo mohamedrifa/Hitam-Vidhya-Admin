@@ -8,10 +8,10 @@ function SideBar({ onClose }) {
   const location = useLocation();
 
   const menuItems = [
-    { id: 'home', label: 'Home', icon: Home, path: '/app' },
-    { id: 'dashboard', label: 'Dashboard', icon: BarChart3, path: '/app/new-post' },
-    { id: 'enquiry', label: 'Enquiry', icon: FileText, path: '/app/drafts' },
-    { id: 'manage-courses', label: 'Manage Courses', icon: PlusSquare, path: '/app/dashboard' },
+    { id: 'home', label: 'Home', icon: Home, path: '/' },
+  
+    { id: 'enquiry', label: 'Enquiry', icon: FileText, path: '/drafts' },
+    { id: 'manage-courses', label: 'Manage Courses', icon: PlusSquare, path: '/course' },
   ];
 
   const handleNavigate = (path) => {
@@ -26,7 +26,7 @@ function SideBar({ onClose }) {
         <div>
           <h1
             className="text-2xl font-bold text-gray-900 cursor-pointer hover:text-[#018002] transition"
-            onClick={() => handleNavigate('/app')}
+            onClick={() => handleNavigate('/')}
           >
             Hitam Vidhya
           </h1>

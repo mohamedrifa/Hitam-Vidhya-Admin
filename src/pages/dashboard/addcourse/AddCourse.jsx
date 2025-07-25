@@ -146,7 +146,7 @@ function AddCourse() {
         await api.post('/courses', formData);
         alert('✅ Course added');
       }
-      navigate('/app/dashboard');
+      navigate('/');
     } catch (err) {
       console.error('Submit error:', err);
       alert('❌ Failed to save course.');
@@ -187,7 +187,7 @@ function AddCourse() {
       {/* Header */}
       <div className="flex items-center space-x-4">
         <button
-          onClick={() => navigate('/app/dashboard')}
+          onClick={() => navigate('/course')}
           className="group p-3 rounded-2xl bg-white/80 backdrop-blur-sm border border-slate-200/60 hover:bg-slate-50 text-slate-600 hover:text-slate-800 transition-all duration-200 hover:scale-105 shadow-lg shadow-slate-200/50"
         >
           <ArrowLeftIcon className="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-200" />

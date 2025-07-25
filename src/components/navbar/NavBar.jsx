@@ -36,7 +36,7 @@ const NavBar = () => {
           <div className="flex items-center space-x-8">
             <h1
               className="text-xl font-bold text-gray-900 hover:text-green-600 transition-colors cursor-pointer"
-              onClick={() => navigate('/app')}
+              onClick={() => navigate('/')}
             >
               Hitam Groups
             </h1>
@@ -57,10 +57,10 @@ const NavBar = () => {
                 <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-50">
                   <div className="py-1">
                     {[
-                      { id: 'home', label: 'Home', path: '/app', icon: Home },
-                      { id: 'dashboard', label: 'Dashboard', path: '/app/new-post', icon: BarChart3 },
-                      { id: 'enquiry', label: 'Enquiry', path: '/app/drafts', icon: FileText },
-                      { id: 'manage-courses', label: 'Manage Courses', path: '/app/dashboard', icon: SquarePlus },
+                      { id: 'home', label: 'Home', path: '/', icon: Home },
+                      { id: 'dashboard', label: 'Dashboard', path: '/new-post', icon: BarChart3 },
+                      { id: 'enquiry', label: 'Enquiry', path: '/drafts', icon: FileText },
+                      { id: 'manage-courses', label: 'Manage Courses', path: '/course', icon: SquarePlus },
                     ].map(({ id, label, path, icon: Icon }) => (
                       <button
                         key={id}
@@ -100,7 +100,7 @@ const NavBar = () => {
                   <div className="py-1">
                     <button
                       onClick={() => {
-                        navigate('/app/profile');
+                        navigate('/profile');
                         setIsProfileOpen(false);
                       }}
                       className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
