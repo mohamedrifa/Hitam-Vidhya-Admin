@@ -117,12 +117,7 @@ const handleStatusChange = async (id, newStatus) => {
     }
   };
 
-  const generateFormLink = async (id,courseName,fees) => {
 
-    const url = `${window.location.origin}/enrol?id=${id}&courseName=${courseName}&fees=${fees}`;
-    navigator.clipboard.writeText(url);
-    alert('Form link copied to clipboard!\n\n' + url);
-  };
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -249,14 +244,7 @@ const handleStatusChange = async (id, newStatus) => {
                   </td>
                   <td className="p-3 space-x-2">
                     <button onClick={() => onDeleteData(e._id)} className="text-red-600 text-sm hover:underline">Delete</button>
-                    {e.status === 'interested'?(
-                      <button
-                        onClick={() => generateFormLink(e._id,e.courseName,e.courseID.fees)}
-                        className="text-blue-600 text-sm hover:underline"
-                      >
-                        Generate Form
-                      </button>
-                    ):""}
+                   
                   </td>
                 </tr>
               ))

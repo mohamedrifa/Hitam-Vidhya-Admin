@@ -1,198 +1,120 @@
-import React, { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import api from '../services/api';
-import loadRazorpay from '../utils/loadRazorpay';
+
+import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+
+import axios from "axios";
+import ReactMarkdown from 'react-markdown';
+import CourseOverviewSkeleton from "../layout/CourseOverviewSkeleton";
+import CourseOfferCard from "./CourseOfferCard";
+import BasicModal from "./BasicModal";
+
+
 
 function EnrolForm() {
-  const [searchParams] = useSearchParams();
-  const id = searchParams.get('id');
-  const courseName = searchParams.get('courseName');
-  const fees = searchParams.get('fees');
 
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    mobile: '',
-    dob: '',
-    address: '',
-    education: ''
-  });
 
-  const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(false);
+  const {id} = useParams();
+  console.log(id)
 
-  const validate = () => {
-    const newErrors = {};
-    if (!form.name) newErrors.name = 'Full name is required';
-    if (!form.email) newErrors.email = 'Email is required';
-    else if (!/\S+@\S+\.\S+/.test(form.email)) newErrors.email = 'Invalid email format';
+  const [course, setCourse] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [email,setEmail]=useState(null)
+    const [open, setOpen] = React.useState(false);
 
-    if (!form.password) newErrors.password = 'Password is required';
-    if (!form.mobile) newErrors.mobile = 'Mobile number is required';
-    else if (!/^\d{10}$/.test(form.mobile)) newErrors.mobile = 'Enter a valid 10-digit mobile';
 
-    if (!form.dob) newErrors.dob = 'Date of Birth is required';
-    if (!form.address) newErrors.address = 'Address is required';
-    if (!form.education) newErrors.education = 'Education is required';
+     const handleOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-    setErrors({ ...errors, [e.target.name]: '' }); // Clear error on change
-  };
-
-  const handlePayment = async () => {
-    if (!validate()) return;
-
-    const isLoaded = await loadRazorpay();
-    if (!isLoaded) {
-      alert('❌ Razorpay failed to load.');
-      return;
-    }
-
-    setLoading(true);
+  async function fetchData() {
     try {
-      const order = await api.post('/create-order', { amount: fees });
+      const API_URL = import.meta.env.VITE_API_BASE_URL;
+      const response = await axios.get(`${API_URL}/courses/${id}`);
+      const value = response.data;
 
-      const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-        amount: order.data.amount,
-        currency: 'INR',
-        name: 'Hitam EdTech',
-        description: `Enrolment for ${courseName}`,
-        order_id: order.data.id,
-        handler: async (response) => {
-          await api.post('/enrol', {
-            enquiryId: id,
-            ...form,
-            paymentId: response.razorpay_payment_id
-          });
-          alert('✅ Enrolled successfully!');
-          window.location.href = '/thank-you';
-        },
-        prefill: {
-          name: form.name,
-          email: form.email,
-          contact: form.mobile
-        },
-        theme: {
-          color: '#2563eb'
-        }
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.open();
+      setCourse(value);
     } catch (err) {
-      console.error(err);
-      alert('❌ Payment failed');
+      console.error("Error fetching course:", err);
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+
+  function buynow(){
+    handleOpen()
+
+
+
+  }
+
+
+
+
+  console.log(course)
+  if (loading) {
+    return <CourseOverviewSkeleton />;
+  }
+
+  if (!course) {
+    return <div className="text-red-500 font-semibold text-center mt-8">Course not found!</div>;
+  }
 
   return (
-    <div className="p-6 max-w-2xl mx-auto bg-white shadow-md rounded-2xl mt-10">
-      <h1 className="text-3xl font-bold text-center text-slate-800 mb-6">
-        Enroll in <span className="text-blue-600">{courseName}</span>
-      </h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <div className="flex flex-col lg:flex-row gap-8">
+        {/* Left Section */}
+        <div className="w-full lg:flex-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 leading-tight">
+            {course.name}
+          </h1>
 
-      <div className="space-y-4">
-        <div>
-          <label className="block font-semibold">Full Name</label>
-          <input
-            name="name"
-            onChange={handleChange}
-            className="input-field"
-            value={form.name}
-          />
-          {errors.name && <p className="error-text">{errors.name}</p>}
-        </div>
+          <div className="flex items-center gap-2 mb-4">
+            <span className="text-yellow-500 text-lg sm:text-xl">⭐ {course.ratings}</span>
+          </div>
 
-        <div>
-          <label className="block font-semibold">Email</label>
-          <input
-            name="email"
-            type="email"
-            onChange={handleChange}
-            className="input-field"
-            value={form.email}
-          />
-          {errors.email && <p className="error-text">{errors.email}</p>}
-        </div>
-
-        <div>
-          <label className="block font-semibold">Password</label>
-          <input
-            type="password"
-            name="password"
-            onChange={handleChange}
-            className="input-field"
-            value={form.password}
-          />
-          {errors.password && <p className="error-text">{errors.password}</p>}
-        </div>
-
-        <div>
-          <label className="block font-semibold">Mobile Number</label>
-          <input
-            name="mobile"
-            onChange={handleChange}
-            className="input-field"
-            value={form.mobile}
-          />
-          {errors.mobile && <p className="error-text">{errors.mobile}</p>}
-        </div>
-
-        <div>
-          <label className="block font-semibold">Date of Birth</label>
-          <input
-            type="date"
-            name="dob"
-            onChange={handleChange}
-            className="input-field"
-            value={form.dob}
-          />
-          {errors.dob && <p className="error-text">{errors.dob}</p>}
-        </div>
-
-        <div>
-          <label className="block font-semibold">Address</label>
-          <textarea
-            name="address"
-            onChange={handleChange}
-            className="input-field"
-            value={form.address}
-          ></textarea>
-          {errors.address && <p className="error-text">{errors.address}</p>}
-        </div>
-
-        <div>
-          <label className="block font-semibold">Education</label>
-          <input
-            name="education"
-            onChange={handleChange}
-            className="input-field"
-            value={form.education}
-          />
-          {errors.education && <p className="error-text">{errors.education}</p>}
-        </div>
-
-        <div className="text-center mt-6">
-          <button
-            onClick={handlePayment}
-            disabled={loading}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-xl shadow disabled:opacity-60"
+          <h2 className="text-lg sm:text-xl font-semibold mb-2">Description</h2>
+          <ReactMarkdown 
+            components={{
+              p: ({ node, ...props }) => <p className="text-gray-700 leading-relaxed mb-4 text-justify" {...props} />,
+              strong: ({ node, ...props }) => <strong className="font-semibold text-black" {...props} />,
+              h1: ({ node, ...props }) => <h1 className="text-xl font-bold mb-3" {...props} />,
+              ul: ({ node, ...props }) => <ul className="list-disc ml-6 mb-4" {...props} />,
+              li: ({ node, ...props }) => <li className="mb-1" {...props} />,
+              blockquote: ({ node, ...props }) => (
+                <blockquote className="border-l-4 pl-4 italic text-slate-500 my-4" {...props} />
+              ),
+            }}
           >
-            {loading ? 'Processing...' : `Pay ₹${fees} & Enroll`}
-          </button>
+            {course.description}
+          </ReactMarkdown>
+
+          <h3 className="text-base sm:text-lg font-semibold mb-2">Course requirements</h3>
+          <ul className="list-disc pl-5 space-y-1 text-gray-700 text-sm sm:text-base mb-4">
+            <li>A laptop or desktop computer (Windows or Mac) with a Stable internet connection</li>
+            <li>Ability to use a browser, navigate folders, and install software</li>
+            <li>Motivation to build real-world projects through hands-on learning</li>
+            <li>Creativity and a willingness to explore new skills in tech, design, business, or content creation</li>
+            <li>No prior experience required (unless specified for advanced modules)</li>
+          </ul>
+        </div>
+
+        {/* Right Section */}
+        <div className="w-full lg:w-[300px]">
+          <div className="lg:sticky lg:top-16">
+            <CourseOfferCard course={course} buynow={buynow}  />
+          </div>
         </div>
       </div>
+      <BasicModal open={open} handleClose={handleClose} />
     </div>
   );
+
+
+  
 }
 
 export default EnrolForm;

@@ -28,7 +28,7 @@ function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         
       </Route>
-      <Route path="/enrol" element={<EnrolForm />} />
+      <Route path="/enrol/:id" element={<EnrolForm />} />
 
       {/* Protected routes with Layout */}
       <Route element={<Layout />}>
