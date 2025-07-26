@@ -4,7 +4,7 @@ import Cookies from "js-cookie"
 
 export const register = async (userData) => {
   try {
-    const response = await api.post('/auth/register', userData)
+    const response = await api.post('/admin/register', userData)
     toast.success(response.data.message)
     return response.data
   } catch (error) {
@@ -15,9 +15,10 @@ export const register = async (userData) => {
 
 export const verifyOTP = async (otpData) => {
   try {
-    const response = await api.post('/auth/verify-otp', otpData)
+    const response = await api.post('/admin/verify-otp', otpData)
     toast.success(response.data.message)
-     Cookies.set('token', response.data.data.token,{expires: 1})
+   
+     Cookies.set('token', response.data.data.token, { path: '/', secure: true, sameSite: 'Strict' ,expires: 1});
     return response.data
   } catch (error) {
     toast.error(error.response?.data?.message || 'OTP verification failed')
@@ -27,10 +28,10 @@ export const verifyOTP = async (otpData) => {
 
 export const login = async (credentials, navigate) => {
   try {
-    const response = await api.post('/auth/login', credentials);
+    const response = await api.post('/admin/login', credentials);
 
     // Store token in cookie (1 day)
-    Cookies.set('token', response.data.data.token, { expires: 1 });
+   Cookies.set('token', response.data.data.token, { path: '/', secure: true, sameSite: 'Strict' ,expires: 1});
 
     toast.success(response.data.message);
     return response.data;
@@ -55,7 +56,7 @@ export const login = async (credentials, navigate) => {
 
 export const resendOTP = async (email) => {
   try {
-    const response = await api.post('/auth/resend-otp',  {email} )
+    const response = await api.post('/admin/resend-otp',  {email} )
     toast.success(response.data.message)
     return response.data
   } catch (error) {
@@ -66,7 +67,7 @@ export const resendOTP = async (email) => {
 
 export const forgotPassword = async (email) => {
   try {
-    const response = await api.post('/auth/forgot-password', email )
+    const response = await api.post('/admin/forgot-password', email )
     toast.success(response.data.message)
     return response.data
   } catch (error) {
@@ -77,7 +78,7 @@ export const forgotPassword = async (email) => {
 
 export const resetPassword = async (resetData) => {
   try {
-    const response = await api.post('/auth/reset-password', resetData)
+    const response = await api.post('/admin/reset-password', resetData)
     toast.success(response.data.message)
     return response.data
   } catch (error) {
@@ -88,7 +89,7 @@ export const resetPassword = async (resetData) => {
 
 export const getCurrentUser = async () => {
   try {
-    const response = await api.get('/auth/user')
+    const response = await api.get('/admin/user')
     return response.data
   } catch (error) {
       Cookies.remove('token')
@@ -97,6 +98,6 @@ export const getCurrentUser = async () => {
 }
 
 export const logout = () => {
-  Cookies.remove('token')
+  Cookies.remove('token', { path: '/'});
   window.location.href = '/login'
 }

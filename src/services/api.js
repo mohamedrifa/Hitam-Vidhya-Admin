@@ -11,7 +11,7 @@ const api = axios.create({
 // Add request interceptor to include auth token
 api.interceptors.request.use(
   (config) => {
-    const token = Cookies.get('token')
+    const token = Cookies.get('token',{path:"/"})
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
