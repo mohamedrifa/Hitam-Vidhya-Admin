@@ -89,8 +89,8 @@ export const resetPassword = async (resetData) => {
 
 export const getCurrentUser = async () => {
   try {
-    const response = await api.get('/admin/user')
-    return response.data
+    const response = await api.get('/admin')
+    return response.data.data
   } catch (error) {
       Cookies.remove('token')
     throw error
@@ -98,6 +98,19 @@ export const getCurrentUser = async () => {
 }
 
 export const logout = () => {
+  
   Cookies.remove('token', { path: '/'});
   window.location.href = '/login'
 }
+
+
+export const changePassword = async (passwordData) => {
+  try {
+    const response = await api.post('/admin/change-password', passwordData);
+    toast.success(response.data.message);
+    return response.data;
+  } catch (error) {
+    toast.error(error.response?.data?.message || 'Failed to change password');
+    throw error;
+  }
+};

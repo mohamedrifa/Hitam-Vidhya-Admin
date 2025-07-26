@@ -5,6 +5,7 @@ import {
   Home, FileText, BarChart3, Menu,
   SquarePlus
 } from 'lucide-react';
+import { logout } from '../../services/auth';
 
 const NavBar = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -23,8 +24,10 @@ const NavBar = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("userId");
+
+    const handleLogout = () => {
+      logout(); // removes cookie and redirects
+ 
     navigate('/login');
   };
 

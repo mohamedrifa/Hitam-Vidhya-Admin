@@ -1,38 +1,59 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { UserCircle } from 'lucide-react';
+import { changePassword, getCurrentUser } from '../../../services/auth';
 
 const ProfilePage = () => {
   const [password, setPassword] = useState({ currentPassword: "", newPassword: "" });
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState('');
+  const [user,setUser]=useState();
+
+useEffect( ()=>{
+
+  async function fetchdata() {
+    const data= await getCurrentUser()
+    setUser(data)
+    
+  }
+  fetchdata()
+    
+},[])
   
   // Dummy user data
-  const user = {
-    name: "John Doe",
-    email: "john@example.com",
-  };
 
   const handleChange = (e) => {
     setPassword({ ...password, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setError(null);
-    setSuccess('');
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError(null);
+  setSuccess('');
 
-    // Simple frontend simulation logic
-    if (password.currentPassword === "" || password.newPassword === "") {
-      setError("Please fill in all fields.");
-    } else if (password.newPassword.length < 6) {
-      setError("New password must be at least 6 characters.");
-    } else {
-      setSuccess("Password updated successfully!");
-      setPassword({ currentPassword: '', newPassword: '' });
-    }
-  };
+  if (password.currentPassword === "" || password.newPassword === "") {
+    return setError("Please fill in all fields.");
+  }
+
+  if (password.newPassword.length < 6) {
+    return setError("New password must be at least 6 characters.");
+  }
+
+  try {
+    await changePassword({
+      currentPassword: password.currentPassword,
+      newPassword: password.newPassword
+    });
+    setSuccess("Password updated successfully!");
+    setPassword({ currentPassword: '', newPassword: '' });
+  } catch (err) {
+    setError(err.response?.data?.message || 'Password change failed');
+  }
+};
+
 
   const { newPassword, currentPassword } = password;
+
+  if (!user) return <p>Loading....</p>;
 
   return (
     <div className="font-sans bg-gray-100 min-h-screen p-6">

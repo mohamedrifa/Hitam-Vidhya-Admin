@@ -8,7 +8,8 @@ import {
   AcademicCapIcon,
   BookOpenIcon,
   FunnelIcon,
-  SparklesIcon
+  SparklesIcon,
+  CurrencyRupeeIcon
 } from '@heroicons/react/24/outline';
 import api from '../../../services/api';
 
@@ -184,10 +185,15 @@ function ManageCourses() {
                       >
                         <TrashIcon className="w-5 h-5" />
                       </button>
+                      <button
+                        onClick={() => generateFormLink(course._id)}
+                        className="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-green-400 transition-all hover:scale-110 cursor-pointer"
+                        title=" Generate Payment Link"
+                      >
+                        <CurrencyRupeeIcon className="w-5 h-5" />
+                      </button>
                     </div>
-                    <button onClick={() => generateFormLink(course._id)} className="text-blue-600 text-xs mt-1 hover:underline">
-                      Generate Form
-                    </button>
+                 
                   </td>
                 </tr>
               ))}
