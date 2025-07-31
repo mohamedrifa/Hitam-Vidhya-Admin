@@ -62,9 +62,18 @@ useEffect( ()=>{
         <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center text-[#018002]">
           <UserCircle size={64} />
         </div>
-        <div className="text-center sm:text-left">
-          <div className="text-2xl font-bold">{user.name}</div>
-          <div className="text-sm opacity-90">{user.email}</div>
+        <div className="text-center sm:text-left w-full">
+          {userLoading ? (
+            <>
+              <Skeleton className="h-6 w-40 mb-2 mx-auto sm:mx-0" />
+              <Skeleton className="h-4 w-64 mx-auto sm:mx-0" />
+            </>
+          ) : (
+            <>
+              <div className="text-2xl font-bold">{user.name}</div>
+              <div className="text-sm opacity-90">{user.email}</div>
+            </>
+          )}
         </div>
       </div>
 
@@ -72,8 +81,8 @@ useEffect( ()=>{
       <div className="flex flex-col lg:flex-row gap-6 mt-10">
         <Card title="Account Settings">
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && <p className="text-red-600">{error}</p>}
-            {success && <p className="text-[#018002]">{success}</p>}
+            {msg.error && <p className="text-red-600">{msg.error}</p>}
+            {msg.success && <p className="text-[#018002]">{msg.success}</p>}
 
             {/* Current Password */}
             <div>
@@ -83,9 +92,8 @@ useEffect( ()=>{
               <input
                 type="password"
                 name="currentPassword"
-                value={currentPassword}
+                value={password.currentPassword}
                 onChange={handleChange}
-                required
                 placeholder="Enter current password"
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f5c600] transition"
               />
@@ -99,9 +107,8 @@ useEffect( ()=>{
               <input
                 type="password"
                 name="newPassword"
-                value={newPassword}
+                value={password.newPassword}
                 onChange={handleChange}
-                required
                 placeholder="Enter new password"
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f5c600] transition"
               />
@@ -110,9 +117,12 @@ useEffect( ()=>{
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full bg-[#f5c600] hover:bg-[#018002] text-black hover:text-white font-semibold py-3 rounded-lg transition duration-300"
+              disabled={loading}
+              className={`w-full ${
+                loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#f5c600] hover:bg-[#018002]'
+              } text-black hover:text-white font-semibold py-3 rounded-lg transition duration-300`}
             >
-              Update Password
+              {loading ? 'Updating...' : 'Update Password'}
             </button>
           </form>
         </Card>
@@ -127,6 +137,11 @@ const Card = ({ title, children }) => (
     <div className="border-b pb-3 mb-4 font-semibold text-[#018002] text-lg">{title}</div>
     {children}
   </div>
+);
+
+// Inline Skeleton Component
+const Skeleton = ({ className }) => (
+  <div className={`animate-pulse bg-gray-300 rounded ${className}`} />
 );
 
 export default ProfilePage;

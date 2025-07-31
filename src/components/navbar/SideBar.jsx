@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { FileText, BarChart3, Home, PlusSquare } from 'lucide-react';
+import { FileText, BarChart3, PlusSquare, Home } from 'lucide-react';
 import { clsx } from 'clsx';
 
 function SideBar({ onClose }) {

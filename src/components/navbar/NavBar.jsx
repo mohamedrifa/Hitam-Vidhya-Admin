@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   User, LogOut, ChevronDown,
-  Home, FileText, BarChart3, Menu,
+  FileText, BarChart3, Menu,
   SquarePlus
 } from 'lucide-react';
 import { logout } from '../../services/auth';

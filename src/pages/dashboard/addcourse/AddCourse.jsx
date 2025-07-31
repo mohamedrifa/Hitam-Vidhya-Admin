@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeftIcon,
@@ -10,6 +10,9 @@ import {
 } from '@heroicons/react/24/outline';
 import api from '../../../services/api';
 import { ClockIcon, StarIcon } from 'lucide-react';
+import CourseEditSkeleton from '../../../components/Loader/CourseEditSkeleton';
+import toast, { Toaster } from 'react-hot-toast';
+
 
 function AddCourse() {
   const navigate = useNavigate();
@@ -33,6 +36,7 @@ function AddCourse() {
   const [loading, setLoading] = useState(isEditing); // only load when editing
   const [uploading, setUploading] = useState(false);
   const [errors, setErrors] = useState({});
+  const descriptionRef = useRef(null);
 
   // Fetch existing course data for edit mode
   useEffect(() => {
@@ -41,18 +45,18 @@ function AddCourse() {
         const res = await api.get(`/courses/${id}`);
         const course = res.data;
         setFormData({
-  category: course.category || '',
-  name: course.name || '',
-  type: course.type || '',
-  course_level: course.course_level || '',
-  duration: course.duration || '',
-  fees: course.fees || '',
-  discount: course.discount || '',
-  days_left: course.days_left || '',
-  ratings: course.ratings || '',
-  description: course.description || '',
-  template_image: course.template_image || '',
-});
+          category: course.category || '',
+          name: course.name || '',
+          type: course.type || '',
+          course_level: course.course_level || '',
+          duration: course.duration || '',
+          fees: course.fees || '',
+          discount: course.discount || '',
+          days_left: course.days_left || '',
+          ratings: course.ratings || '',
+          description: course.description || '',
+          template_image: course.template_image || '',
+        });
 
       } catch (err) {
         console.error('Fetch error:', err);
@@ -65,16 +69,33 @@ function AddCourse() {
     if (isEditing) fetchInitialData();
   }, [id, isEditing]);
 
+  useEffect(() => {
+    if (descriptionRef.current) {
+      descriptionRef.current.style.height = 'auto';
+      descriptionRef.current.style.height = `${descriptionRef.current.scrollHeight}px`;
+    }
+  }, [formData.description]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
+
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }));
     }
+
+    if (name === 'description') {
+      const textarea = descriptionRef.current;
+      if (textarea) {
+        textarea.style.height = 'auto';
+        textarea.style.height = `${textarea.scrollHeight}px`;
+      }
+    }
   };
+
 
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
@@ -129,6 +150,9 @@ function AddCourse() {
     if (formData.ratings < 0 || formData.ratings > 5) newErrors.ratings = '0-5 only';
     if (!formData.description) newErrors.description = 'Description required';
     if (!formData.template_image) newErrors.template_image = 'Image required';
+    if (!formData.days_left) newErrors.days_left = 'days_left required';
+    if (!formData.discount) newErrors.discount = 'discout required';
+    if (!formData.ratings) newErrors.ratings = 'rating required';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -141,15 +165,15 @@ function AddCourse() {
     try {
       if (isEditing) {
         await api.put(`/courses/${id}`, formData);
-        alert('✅ Course updated');
+        toast.success('Course updated successfully!');
       } else {
         await api.post('/courses', formData);
-        alert('✅ Course added');
+        toast.success('Course successfully added!');
       }
       navigate('/');
     } catch (err) {
       console.error('Submit error:', err);
-      alert('❌ Failed to save course.');
+      toast.error('Failed to save course.')
     }
   };
 
@@ -170,18 +194,7 @@ function AddCourse() {
     setErrors({});
   };
 
-  // Show loading state for edit mode
-  if (loading) {
-    return (
-      <div className="p-6 text-center">
-        <div className="animate-pulse text-slate-500 text-xl">Loading course details...</div>
-      </div>
-    );
-  }
-
-
-  
-  
+if (loading) return <CourseEditSkeleton />;  
   return (
     <div className="p-6 space-y-8">
       {/* Header */}
@@ -204,9 +217,9 @@ function AddCourse() {
 
       {/* Form */}
       <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg shadow-slate-200/50 border border-slate-200/60 overflow-hidden">
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-8 py-6 border-b border-slate-200/60">
+        <div className="bg-gradient-to-r from-slate-100 to-slate-200 px-8 py-6 border-b border-slate-200/60">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-xl">
+            <div className="p-2 bg-gradient-to-r from-green-500 to-green-500 rounded-xl">
               <AcademicCapIcon className="w-6 h-6 text-white" />
             </div>
             <h2 className="text-xl font-bold text-slate-800">Course Information</h2>
@@ -222,11 +235,11 @@ function AddCourse() {
                 Course Category *
               </label>
               <div className="relative">
-                <select
+                <select 
                   name="category"
                   value={formData.category}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                  className={`w-full pl-4 py-3 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium  ${
                     errors.category ? 'border-red-300 bg-red-50' : 'border-slate-200'
                   }`}
                 >
@@ -234,7 +247,7 @@ function AddCourse() {
                   <option value="IT">IT</option>
                   <option value="NON IT">Non-IT</option>
                 </select>
-                <AcademicCapIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                <AcademicCapIcon className="absolute right-7 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
               </div>
               {errors.category && (
                 <p className="text-sm text-red-600 flex items-center space-x-1">
@@ -255,7 +268,7 @@ function AddCourse() {
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="Enter course name"
-                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                   errors.name ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               />
@@ -276,13 +289,13 @@ function AddCourse() {
                 name="type"
                 value={formData.type}
                 onChange={handleChange}
-                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                   errors.type ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               >
                 <option value="">Select Type</option>
-                <option value="Certification">Certification</option>
-                <option value="Diploma">Diploma</option>
+                <option value="Fulltime">Full Time</option>
+                <option value="Internship">Internship</option>
               </select>
               {errors.type && (
                 <p className="text-sm text-red-600 flex items-center space-x-1">
@@ -301,7 +314,7 @@ function AddCourse() {
                 name="course_level"
                 value={formData.course_level}
                 onChange={handleChange}
-                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                   errors.course_level ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               >
@@ -331,7 +344,7 @@ function AddCourse() {
                   value={formData.duration}
                   onChange={handleChange}
                   placeholder="e.g., 6 weeks"
-                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                     errors.duration ? 'border-red-300 bg-red-50' : 'border-slate-200'
                   }`}
                 />
@@ -357,7 +370,7 @@ function AddCourse() {
                   value={formData.fees}
                   onChange={handleChange}
                   placeholder="Enter fees amount"
-                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                     errors.fees ? 'border-red-300 bg-red-50' : 'border-slate-200'
                   }`}
                 />
@@ -384,7 +397,7 @@ function AddCourse() {
                   placeholder="Enter discount percentage"
                   min="0"
                   max="100"
-                  className="w-full px-4 py-3 pl-4 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 border-slate-200"
+                  className="w-full px-4 py-3 pl-4 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 border-slate-200"
                 />
               </div>
               {errors.discount && (
@@ -407,7 +420,7 @@ function AddCourse() {
                 value={formData.days_left}
                 onChange={handleChange}
                 placeholder="Enter number of days"
-                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                className={`w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                   errors.days_left ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               />
@@ -434,7 +447,7 @@ function AddCourse() {
                   min="0"
                   max="5"
                   step="0.1"
-                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
+                  className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 ${
                     errors.ratings ? 'border-red-300 bg-red-50' : 'border-slate-200'
                   }`}
                 />
@@ -455,7 +468,7 @@ function AddCourse() {
             <div>
               <label
                 htmlFor="coverImageInput"
-                className="inline-block cursor-pointer px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-semibold shadow-md hover:shadow-lg"
+                className="inline-block cursor-pointer px-6 py-3 bg-gradient-to-r from-green-600 to-green-600 text-white rounded-2xl hover:from-green-700 hover:to-green-700 transition-all duration-200 font-semibold shadow-md hover:shadow-lg"
               >
                 Upload Cover Image
               </label>
@@ -469,7 +482,7 @@ function AddCourse() {
             </div>
 
             {uploading ? (
-              <p className="text-sm text-blue-600 mt-2">Uploading image...</p>
+              <p className="text-sm text-green-600 mt-2">Uploading image...</p>
             ) : formData.template_image && (
               <div className="space-y-2">
                 <img
@@ -498,15 +511,16 @@ function AddCourse() {
             </label>
             <div className="relative">
               <textarea
+                ref={descriptionRef}
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                rows={4}
                 placeholder="Enter course description"
-                className={`w-full px-4 py-3 pl-12 border rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 resize-none ${
+                className={`resize-none w-full overflow-hidden px-6 py-3 pl-12 border rounded-2xl text-justify focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200${
                   errors.description ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               />
+
               <DocumentTextIcon className="absolute left-3 top-4 w-5 h-5 text-slate-400" />
             </div>
             {errors.description && (
@@ -529,7 +543,7 @@ function AddCourse() {
             </button>
             <button
               type="submit" disabled={uploading}
-              className="flex items-center space-x-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-semibold shadow-lg shadow-blue-200/50 hover:shadow-xl hover:scale-105"
+              className="flex items-center space-x-2 px-8 py-3 bg-gradient-to-r from-green-600 to-green-600 text-white rounded-2xl hover:from-green-700 hover:to-green-700 transition-all duration-200 font-semibold shadow-lg shadow-green-200/50 hover:shadow-xl hover:scale-105"
             >
               <CheckCircleIcon className="w-5 h-5" />
               <span>{isEditing ? 'Update Course' : 'Add Course'}</span>
