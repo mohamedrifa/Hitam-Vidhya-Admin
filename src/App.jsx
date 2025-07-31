@@ -11,7 +11,7 @@ import ProtectedRoute from './utils/ProtectedRoute'
 import ManageCourses from './pages/dashboard/managecourse/ManageCourse';
 import Enquiry from './pages/dashboard/enquiry/Enquiry';
 import AddCourse from './pages/dashboard/addcourse/AddCourse';
-import Layout from './Layout/Layout';
+import Layout from './layout/Layout';
 import ProfilePage from './pages/dashboard/profilepage/ProfilePage';
 import Dashboard from './pages/dashboard/Dashboard'
 import EnrolForm from './components/EnrolForm'
