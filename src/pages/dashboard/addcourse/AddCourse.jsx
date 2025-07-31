@@ -281,8 +281,8 @@ function AddCourse() {
                 }`}
               >
                 <option value="">Select Type</option>
-                <option value="Certification">Certification</option>
-                <option value="Diploma">Diploma</option>
+                <option value="Internship">Internship</option>
+                <option value="Fulltime">Full Time</option>
               </select>
               {errors.type && (
                 <p className="text-sm text-red-600 flex items-center space-x-1">

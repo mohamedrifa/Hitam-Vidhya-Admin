@@ -160,7 +160,7 @@ function ManageCourses() {
                   </td>
                   <td className="px-6 py-4">
                     <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full border ${
-                      course.type === 'Certification'
+                      course.type === 'Internship'
                         ? 'bg-green-100 text-green-800 border-green-200'
                         : 'bg-orange-100 text-orange-800 border-orange-200'
                     }`}>
