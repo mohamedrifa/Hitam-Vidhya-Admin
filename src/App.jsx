@@ -15,6 +15,7 @@ import Layout from './layout/Layout';
 import ProfilePage from './pages/dashboard/profilepage/ProfilePage';
 import Dashboard from './pages/dashboard/Dashboard'
 import EnrolForm from './components/EnrolForm'
+import InstructorsPage from './pages/dashboard/instructors/InstructorsPage'
 
 function App() {
   return (
@@ -41,6 +42,11 @@ function App() {
         <Route path="/course" element={
           <ProtectedRoute>
             <ManageCourses />
+          </ProtectedRoute>
+        } />
+        <Route path="/instructors" element={
+          <ProtectedRoute>
+            <InstructorsPage />
           </ProtectedRoute>
         } />
         <Route path="/drafts" element={

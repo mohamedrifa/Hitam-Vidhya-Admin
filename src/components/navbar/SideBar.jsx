@@ -1,6 +1,7 @@
+// SideBar.jsx
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { FileText, BarChart3, PlusSquare, Home } from 'lucide-react';
+import { FileText, PlusSquare, Home, Users } from 'lucide-react'; // + Users
 import { clsx } from 'clsx';
 
 function SideBar({ onClose }) {
@@ -9,9 +10,9 @@ function SideBar({ onClose }) {
 
   const menuItems = [
     { id: 'home', label: 'Home', icon: Home, path: '/' },
-  
     { id: 'enquiry', label: 'Enquiry', icon: FileText, path: '/drafts' },
     { id: 'manage-courses', label: 'Manage Courses', icon: PlusSquare, path: '/course' },
+    { id: 'instructors', label: 'Instructors', icon: Users, path: '/instructors' }, // <-- NEW
   ];
 
   const handleNavigate = (path) => {
@@ -21,7 +22,6 @@ function SideBar({ onClose }) {
 
   return (
     <div className="w-64 h-full bg-white border-r border-gray-200 flex flex-col">
-      {/* Header */}
       <div className="p-6 border-b border-gray-200 flex justify-between items-center mt-16">
         <div>
           <h1
@@ -34,22 +34,22 @@ function SideBar({ onClose }) {
         </div>
       </div>
 
-      {/* Navigation */}
       <div className="p-4 flex-1 overflow-auto">
         <nav className="space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.path;
+            const isActive =
+              location.pathname === item.path ||
+              location.pathname.startsWith(item.path + '/'); // highlight on subroutes too
 
             return (
               <div
                 key={item.id}
                 className={clsx(
                   'flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors',
-                  {
-                    'bg-[#f5c600]/20 text-[#018002] font-medium': isActive,
-                    'text-gray-700 hover:bg-[#f5c600]/10': !isActive,
-                  }
+                  isActive
+                    ? 'bg-[#f5c600]/20 text-[#018002] font-medium'
+                    : 'text-gray-700 hover:bg-[#f5c600]/10'
                 )}
                 onClick={() => handleNavigate(item.path)}
               >
@@ -61,11 +61,8 @@ function SideBar({ onClose }) {
         </nav>
       </div>
 
-      {/* Footer */}
       <div className="p-4 border-t border-gray-200 text-center">
-        <p className="text-xs text-gray-500">
-          © 2025 Hitam Groups. All rights reserved.
-        </p>
+        <p className="text-xs text-gray-500">© 2025 Hitam Groups. All rights reserved.</p>
       </div>
     </div>
   );
