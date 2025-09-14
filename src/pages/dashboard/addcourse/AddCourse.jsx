@@ -11,8 +11,7 @@ import {
 import api from '../../../services/api';
 import { ClockIcon, StarIcon } from 'lucide-react';
 import CourseEditSkeleton from '../../../components/Loader/CourseEditSkeleton';
-import toast, { Toaster } from 'react-hot-toast';
-
+import toast from 'react-hot-toast';
 
 function AddCourse() {
   const navigate = useNavigate();
@@ -31,6 +30,7 @@ function AddCourse() {
     ratings: '',
     description: '',
     template_image: '',
+    emi_option: 'none', // ✅ NEW
   });
 
   const [loading, setLoading] = useState(isEditing); // only load when editing
@@ -56,8 +56,8 @@ function AddCourse() {
           ratings: course.ratings || '',
           description: course.description || '',
           template_image: course.template_image || '',
+          emi_option: course.emi_option || 'none', // ✅ NEW
         });
-
       } catch (err) {
         console.error('Fetch error:', err);
         alert('❌ Failed to load course data.');
@@ -96,14 +96,13 @@ function AddCourse() {
     }
   };
 
-
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     setUploading(true);
 
     try {
-      const res =await  api.get("/imagekit/signature");
+      const res = await api.get("/imagekit/signature");
       const auth = await res.data;
 
       const form = new FormData();
@@ -119,7 +118,6 @@ function AddCourse() {
         body: form,
       });
 
-      console.log(uploadRes)
       const result = await uploadRes.json();
       if (uploadRes.ok) {
         setFormData(prev => ({
@@ -131,7 +129,6 @@ function AddCourse() {
       }
     } catch (err) {
       console.error('Image upload error:', err);
-     
     } finally {
       setUploading(false);
     }
@@ -173,7 +170,7 @@ function AddCourse() {
       navigate('/');
     } catch (err) {
       console.error('Submit error:', err);
-      toast.error('Failed to save course.')
+      toast.error('Failed to save course.');
     }
   };
 
@@ -190,11 +187,13 @@ function AddCourse() {
       ratings: '',
       description: '',
       template_image: '',
+      emi_option: 'none', // ✅ NEW
     });
     setErrors({});
   };
 
-if (loading) return <CourseEditSkeleton />;  
+  if (loading) return <CourseEditSkeleton />;
+
   return (
     <div className="p-6 space-y-8">
       {/* Header */}
@@ -235,7 +234,7 @@ if (loading) return <CourseEditSkeleton />;
                 Course Category *
               </label>
               <div className="relative">
-                <select 
+                <select
                   name="category"
                   value={formData.category}
                   onChange={handleChange}
@@ -383,6 +382,7 @@ if (loading) return <CourseEditSkeleton />;
                 </p>
               )}
             </div>
+
             {/* Discount */}
             <div className="space-y-2">
               <label className="block text-sm font-bold text-slate-700">
@@ -408,6 +408,22 @@ if (loading) return <CourseEditSkeleton />;
               )}
             </div>
 
+            {/* ✅ EMI Option */}
+            <div className="space-y-2">
+              <label className="block text-sm font-bold text-slate-700">
+                EMI Option
+              </label>
+              <select
+                name="emi_option"
+                value={formData.emi_option}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-transparent bg-white/80 backdrop-blur-sm font-medium transition-all duration-200 border-slate-200"
+              >
+                <option value="none">None</option>
+                <option value="3 months">3 months</option>
+                <option value="6 months">6 months</option>
+              </select>
+            </div>
 
             {/* Offer Days Left */}
             <div className="space-y-2">
@@ -461,6 +477,7 @@ if (loading) return <CourseEditSkeleton />;
               )}
             </div>
           </div>
+
           {/* Cover Image Upload */}
           <div className="space-y-2">
             <label className="block text-sm font-bold text-slate-700">Cover Image *</label>
@@ -503,7 +520,6 @@ if (loading) return <CourseEditSkeleton />;
             )}
           </div>
 
-
           {/* Description */}
           <div className="space-y-2">
             <label className="block text-sm font-bold text-slate-700">
@@ -520,7 +536,6 @@ if (loading) return <CourseEditSkeleton />;
                   errors.description ? 'border-red-300 bg-red-50' : 'border-slate-200'
                 }`}
               />
-
               <DocumentTextIcon className="absolute left-3 top-4 w-5 h-5 text-slate-400" />
             </div>
             {errors.description && (
@@ -542,7 +557,8 @@ if (loading) return <CourseEditSkeleton />;
               <span>Clear</span>
             </button>
             <button
-              type="submit" disabled={uploading}
+              type="submit"
+              disabled={uploading}
               className="flex items-center space-x-2 px-8 py-3 bg-gradient-to-r from-green-600 to-green-600 text-white rounded-2xl hover:from-green-700 hover:to-green-700 transition-all duration-200 font-semibold shadow-lg shadow-green-200/50 hover:shadow-xl hover:scale-105"
             >
               <CheckCircleIcon className="w-5 h-5" />
