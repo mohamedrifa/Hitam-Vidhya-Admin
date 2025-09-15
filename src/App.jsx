@@ -16,6 +16,7 @@ import ProfilePage from './pages/dashboard/profilepage/ProfilePage';
 import Dashboard from './pages/dashboard/Dashboard'
 import EnrolForm from './components/EnrolForm'
 import InstructorsPage from './pages/dashboard/instructors/InstructorsPage'
+import ThankYou from './pages/dashboard/thankyou/ThankYou'
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
         
       </Route>
       <Route path="/enrol/:id" element={<EnrolForm />} />
+      <Route path="/thank-you" element={<ThankYou/>}/>
 
       {/* Protected routes with Layout */}
       <Route element={<Layout />}>
@@ -69,6 +71,8 @@ function App() {
             <ProfilePage />
           </ProtectedRoute>
         } />
+        
+        
       </Route>
     </Routes>
   )

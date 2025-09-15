@@ -67,13 +67,15 @@ function EnrolForm() {
         </div>
       </div>
 
-      {/* Pass required props to Modal */}
+      {/* Modal with EMI awareness + GST */}
       <BasicModal
         open={open}
         handleClose={handleClose}
         courseID={id}
         courseName={course.name}
         fees={course.fees}
+        discount={course.discount}
+        emiOption={course.emi_option}
         navigate={navigate}
       />
     </div>
