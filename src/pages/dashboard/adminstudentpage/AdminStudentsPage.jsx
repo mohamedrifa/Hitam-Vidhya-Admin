@@ -9,6 +9,7 @@ import {
   XMarkIcon,
   EyeIcon,
 } from "@heroicons/react/24/outline";
+import Cookies from "js-cookie";
 
 // If you already have VITE_API_URL, this will use it; else fallback.
 const API_URL =
@@ -128,8 +129,14 @@ export default function AdminStudentsPage() {
         page: overrides.page || meta.page || 1,
         limit: 50, // ← as requested
       };
+      const token = Cookies.get('token');
 
-      const { data } = await axios.get(`${API_URL}/enrol/all-students`, { params });
+      const { data } = await axios.get(`${API_URL}/enrol/all-students`, { 
+        params,
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const { students: s, page: p, limit, total, hasMore } = data || {
         students: [],
