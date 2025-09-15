@@ -1,7 +1,7 @@
 // SideBar.jsx
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { FileText, PlusSquare, Home, Users } from 'lucide-react'; // + Users
+import { Home, FileText, PlusSquare, Users, GraduationCap } from "lucide-react"; 
 import { clsx } from 'clsx';
 
 function SideBar({ onClose }) {
@@ -12,7 +12,8 @@ function SideBar({ onClose }) {
     { id: 'home', label: 'Home', icon: Home, path: '/' },
     { id: 'enquiry', label: 'Enquiry', icon: FileText, path: '/drafts' },
     { id: 'manage-courses', label: 'Manage Courses', icon: PlusSquare, path: '/course' },
-    { id: 'instructors', label: 'Instructors', icon: Users, path: '/instructors' }, // <-- NEW
+    { id: 'students', label: 'Students', icon: GraduationCap, path: '/students' }, // 👈 NEW PAGE
+    { id: 'instructors', label: 'Instructors', icon: Users, path: '/instructors' },
   ];
 
   const handleNavigate = (path) => {
